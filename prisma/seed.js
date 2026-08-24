@@ -1,0 +1,230 @@
+const { PrismaClient } = require("@prisma/client");
+const prisma = new PrismaClient();
+
+async function main() {
+  console.log("Seeding database...");
+
+  // Site Settings
+  await prisma.siteSettings.upsert({
+    where: { id: "default" },
+    update: {},
+    create: {
+      id: "default",
+      logo: null,
+      whatsappNumber: "+971501234567",
+      phone: "+971501234567",
+      email: "hello@nanoshield.ae",
+      facebook: "https://facebook.com/nanoshield",
+      instagram: "https://instagram.com/nanoshield",
+      twitter: "https://twitter.com/nanoshield",
+      serviceAreas: ["Dubai", "Abu Dhabi", "Sharjah", "Ajman"],
+    },
+  });
+
+  // Hero
+  await prisma.hero.upsert({
+    where: { id: "default" },
+    update: {},
+    create: {
+      id: "default",
+      badgeEn: "German Nano Technology",
+      badgeAr: "تكنولوجيا النانو الألمانية",
+      headlineEn: "Invisible Shield. Absolute Fabric Protection.",
+      headlineAr: "درع غير مرئي. حماية قماش مطلقة.",
+      subheadlineEn:
+        "UAE's premier Deep Cleaning & German-Standard Hydrophobic Nano-Coating for Sofas, Mattresses & Interiors.",
+      subheadlineAr:
+        "أفضل خدمة تنظيف عميق وطلاء نانو مقاوم للماء بألماني في الإمارات للأرائك والمفارش والديكور الداخلي.",
+      ctaTextEn: "Calculate Instant Price",
+      ctaTextAr: "احسب السعر فوراً",
+    },
+  });
+
+  // Nano Coating
+  await prisma.nanoCoating.upsert({
+    where: { id: "default" },
+    update: {},
+    create: {
+      id: "default",
+      labelEn: "Include Hydrophobic Nano-Shield Coating",
+      labelAr: "إضافة طلاء النانو المقاوم للماء",
+      descriptionEn: "Adds +30% splash protection duration",
+      descriptionAr: "يضيف +30٪ مدة الحماية من السكب",
+      surchargePercent: 30,
+      badgeTextEn: "Nano Shield Included",
+      badgeTextAr: "حماية النانو مشمولة",
+    },
+  });
+
+  // Service Items
+  const items = [
+    { key: "sofa", nameEn: "Sofa", nameAr: "أريكة", icon: "lucide:sofa", basePrice: 150, unitEn: "seat", unitAr: "مقعد", sortOrder: 1 },
+    { key: "mattress", nameEn: "Mattress", nameAr: "مرتبة", icon: "lucide:bed", basePrice: 120, unitEn: "unit", unitAr: "وحدة", sortOrder: 2 },
+    { key: "chair", nameEn: "Dining Chair", nameAr: "كرسي طعام", icon: "lucide:armchair", basePrice: 40, unitEn: "chair", unitAr: "كرسي", sortOrder: 3 },
+    { key: "carpet", nameEn: "Carpet", nameAr: "سجاد", icon: "lucide:square", basePrice: 25, unitEn: "m²", unitAr: "م²", sortOrder: 4 },
+    { key: "curtain", nameEn: "Curtain", nameAr: "ستارة", icon: "lucide:blinds", basePrice: 35, unitEn: "m", unitAr: "م", sortOrder: 5 },
+  ];
+
+  for (const item of items) {
+    await prisma.serviceItem.upsert({
+      where: { key: item.key },
+      update: {
+        nameEn: item.nameEn,
+        nameAr: item.nameAr,
+        icon: item.icon,
+        basePrice: item.basePrice,
+        unitEn: item.unitEn,
+        unitAr: item.unitAr,
+        sortOrder: item.sortOrder,
+        active: true,
+      },
+      create: {
+        ...item,
+        active: true,
+      },
+    });
+  }
+
+  // Trust Badges
+  const badges = [
+    {
+      titleEn: "Non-Chemical",
+      titleAr: "غير كيميائي",
+      descriptionEn: "Zero harsh solvents or VOCs. Water-based nano-silica formula safe for enclosed spaces.",
+      descriptionAr: "صفر مواد كاشطة. تركيبة نانو سيليكا قائمة على الماء آمنة للأماكن المغلقة.",
+      icon: "lucide:flask-conical-off",
+      color: "emerald",
+      sortOrder: 1,
+    },
+    {
+      titleEn: "Hypoallergenic",
+      titleAr: "مضاد للحساسية",
+      descriptionEn: "Dermatologist tested. No skin irritation, no respiratory triggers — safe for nurseries.",
+      descriptionAr: "اختبار من طبيب جلدية. لا تهيج للجلد — آمن لغرف الأطفال.",
+      icon: "lucide:heart-pulse",
+      color: "pink",
+      sortOrder: 2,
+    },
+    {
+      titleEn: "100% Eco-Friendly",
+      titleAr: "صديق للبيئة 100%",
+      descriptionEn: "Biodegradable coating. UAE Municipality certified. No environmental runoff.",
+      descriptionAr: "طلاء قابل للتحلل. معتمد من بلدية الإمارات.",
+      icon: "lucide:leaf",
+      color: "sky",
+      sortOrder: 3,
+    },
+  ];
+
+  for (const badge of badges) {
+    const existing = await prisma.trustBadge.findFirst({ where: { titleEn: badge.titleEn } });
+    if (!existing) {
+      await prisma.trustBadge.create({ data: badge });
+    }
+  }
+
+  // FAQs
+  const faqs = [
+    {
+      questionEn: "How long does the nano-coating last?",
+      questionAr: "كم تدوم طلاء النانو؟",
+      answerEn: "Our German-standard nano-coating lasts 12-18 months with normal use. We recommend annual reapplication for maximum protection.",
+      answerAr: "طلاء النانو الألماني يدوم 12-18 شهراً مع الاستخدام العادي. نوصي بإعادة التطبيق سنوياً لأقصى حماية.",
+      category: "general",
+      sortOrder: 1,
+    },
+    {
+      questionEn: "Is the coating safe for children and pets?",
+      questionAr: "هل الطلاء آمن للأطفال والحيوانات؟",
+      answerEn: "Absolutely. Our coating is 100% non-toxic, hypoallergenic, and dermatologist tested. It's safe for nurseries and pet areas.",
+      answerAr: "بالتأكيد. طلاؤنا غير سام 100%، مضاد للحساسية، واختبار من طبيب جلدية. آمن لغرف الأطفال ومناطق الحيوانات.",
+      category: "safety",
+      sortOrder: 2,
+    },
+    {
+      questionEn: "How long does the cleaning process take?",
+      questionAr: "كم يستغرق عملية التنظيف؟",
+      answerEn: "Deep cleaning takes 1-2 hours per room. The nano-coating application takes an additional 30-45 minutes and requires 2 hours drying time.",
+      answerAr: "التنظيف العميق يستغرق 1-2 ساعات لكل غرفة. تطبيق طلاء النانو يستغرق 30-45 دقيقة إضافية ويتطلب ساعتين للتجفيف.",
+      category: "general",
+      sortOrder: 3,
+    },
+    {
+      questionEn: "Do you offer same-day service?",
+      questionAr: "هل تقدمون خدمة في نفس اليوم؟",
+      answerEn: "Yes, we offer same-day service for bookings made before 10 AM, subject to availability. Contact us on WhatsApp for instant booking.",
+      answerAr: "نعم، نقدم خدمة في نفس اليوم للحجوزات قبل الساعة 10 صباحاً، حسب التوفر. تواصلوا معنا على واتساب للحجز الفوري.",
+      category: "booking",
+      sortOrder: 4,
+    },
+    {
+      questionEn: "What payment methods do you accept?",
+      questionAr: "ما هي طرق الدفع المقبولة؟",
+      answerEn: "We accept Tabby (4 installments, 0% interest), Tamara (pay in 30 days), cash, and card payments on-site after service completion.",
+      answerAr: "نقبل تابي (4 دفعات، فائدة 0%)، تمارا (ادفع بعد 30 يوماً)، النقدي، والدفع بالبطاقة في الموقع.",
+      category: "payment",
+      sortOrder: 5,
+    },
+  ];
+
+  for (const faq of faqs) {
+    const existing = await prisma.faq.findFirst({ where: { questionEn: faq.questionEn } });
+    if (!existing) {
+      await prisma.faq.create({ data: faq });
+    }
+  }
+
+  // Testimonials
+  const testimonials = [
+    {
+      customerName: "Fatima A.",
+      location: "Dubai Marina",
+      rating: 5,
+      textEn: "Incredible service! They cleaned our sectional sofa and applied the nano-shield. Two months later, my toddler spilled juice and it beaded right off. Worth every dirham.",
+      textAr: "خدمة رائعة! نظفوا أريكتنا وطبّقوا طلاء النانو. بعد شهرين، سكب ابني العصيرا وانحدر مباشرة. تستحق كل درهم.",
+      verified: true,
+      featured: true,
+      sortOrder: 1,
+    },
+    {
+      customerName: "Ahmed R.",
+      location: "Abu Dhabi",
+      rating: 5,
+      textEn: "Professional from start to finish. The team arrived on time, explained the process, and the results were outstanding. My mattress feels brand new.",
+      textAr: "محترفون من البداية للنهاية. وصل الفريق في الوقت المحدد، شرحوا العملية، والنتائج كانت ممتازة. مرتبتي تبدو جديدة.",
+      verified: true,
+      featured: true,
+      sortOrder: 2,
+    },
+    {
+      customerName: "Sarah K.",
+      location: "Sharjah",
+      rating: 5,
+      textEn: "Finally a service that delivers on its promises. The hydrophobic coating really works — coffee just rolls off! Will definitely book again.",
+      textAr: "أخيراً خدمة تفي بوعودها. طلاء مقاومة الماء يعمل حقاً — القهوة تنزلق مباشرة! سأحجز بالتأكيد مرة أخرى.",
+      verified: true,
+      featured: true,
+      sortOrder: 3,
+    },
+  ];
+
+  for (const testimonial of testimonials) {
+    const existing = await prisma.testimonial.findFirst({
+      where: { customerName: testimonial.customerName },
+    });
+    if (!existing) {
+      await prisma.testimonial.create({ data: testimonial });
+    }
+  }
+
+  console.log("Seed completed successfully!");
+}
+
+main()
+  .catch((e) => {
+    console.error("Seed error:", e);
+    process.exit(1);
+  })
+  .finally(async () => {
+    await prisma.$disconnect();
+  });
