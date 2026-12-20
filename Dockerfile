@@ -1,10 +1,10 @@
 # ── NanoShield Fabric Glow — Docker Multi-Stage Build ────────────────
 
-# Stage 1: Install dependencies
+# Stage 1: Install all dependencies (devDeps needed for Tailwind + build)
 FROM node:22-alpine AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
-RUN npm ci --omit=dev
+RUN npm ci
 
 # Stage 2: Build
 FROM node:22-alpine AS builder
@@ -20,7 +20,9 @@ WORKDIR /app
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
 
-# Next.js standalone output copies everything needed into .next/standalone
+# Copy production dependencies only
+COPY --from=deps /app/node_modules ./node_modules
+# Next.js standalone output
 COPY --from=builder /app/.next/standalone ./
 COPY --from=builder /app/.next/static ./.next/static
 COPY --from=builder /app/public ./public
