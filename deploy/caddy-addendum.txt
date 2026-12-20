@@ -1,0 +1,7 @@
+# ── NanoShield (no domain — direct IP) ────────────────────────────────
+# Add this block to /etc/caddy/Caddyfile on the Contabo VPS, then:
+#   caddy validate --config /etc/caddy/Caddyfile && systemctl reload caddy
+84.247.169.87 {
+	encode gzip
+	reverse_proxy 127.0.0.1:3400
+}
