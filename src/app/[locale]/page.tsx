@@ -31,14 +31,14 @@ export default async function HomePage({ params }: Props) {
       db.nanoCoating.findFirst(),
     ]);
     if (dbItems.length > 0) {
-      serviceItems = dbItems.map((item) => ({
-        key: item.key,
-        nameEn: item.nameEn,
-        nameAr: item.nameAr,
-        icon: item.icon,
-        basePrice: item.basePrice,
-        unitEn: item.unitEn,
-        unitAr: item.unitAr,
+      serviceItems = dbItems.map((item: Record<string, unknown>) => ({
+        key: item.key as string,
+        nameEn: item.nameEn as string,
+        nameAr: item.nameAr as string,
+        icon: item.icon as string,
+        basePrice: item.basePrice as number,
+        unitEn: item.unitEn as string,
+        unitAr: item.unitAr as string,
       }));
     }
     if (nanoConfig) nanoSurcharge = nanoConfig.surchargePercent;

@@ -19,7 +19,7 @@ export async function POST(req: NextRequest) {
 
     let baseTotal = 0;
     const breakdown = items.map((item: { key: string; qty: number }) => {
-      const serviceItem = serviceItems.find((s) => s.key === item.key);
+      const serviceItem = serviceItems.find((s: { key: string }) => s.key === item.key);
       if (!serviceItem) return null;
       const lineTotal = serviceItem.basePrice * item.qty;
       baseTotal += lineTotal;
