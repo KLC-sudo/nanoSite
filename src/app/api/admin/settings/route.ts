@@ -75,11 +75,17 @@ export async function PUT(req: NextRequest) {
       });
     }
     if (data.hero) {
-      await db.hero.upsert({
-        where: { id: "default" },
-        update: data.hero,
-        create: { id: "default", ...data.hero },
-      });
+      // Strip empty strings so they don't fail on upsert
+      const heroClean = Object.fromEntries(
+        Object.entries(data.hero).filter(([_, v]) => v !== "" && v !== null)
+      );
+      if (Object.keys(heroClean).length > 0) {
+        await db.hero.upsert({
+          where: { id: "default" },
+          update: heroClean,
+          create: { id: "default", ...heroClean },
+        });
+      }
     }
     if (data.nanoCoating) {
       await db.nanoCoating.upsert({
