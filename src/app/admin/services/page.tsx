@@ -148,7 +148,7 @@ export default function AdminServicesPage() {
               <input type="text" className="flex-1 border border-gray-200 rounded-xl px-3 py-2 text-sm" value={editing.imageUrl || ""} onChange={(e) => setEditing({ ...editing, imageUrl: e.target.value })} placeholder="URL or /uploads/..." />
               <label className="px-3 py-2 bg-gray-100 text-gray-600 text-sm rounded-xl cursor-pointer hover:bg-gray-200 transition-colors inline-flex items-center gap-1.5 whitespace-nowrap">
                 <ImageIcon className="w-3.5 h-3.5" /> Upload
-                <input type="file" accept="image/*" className="hidden" onChange={(e) => handleImageUpload(e.target.files?.[0])} />
+                <input type="file" accept="image/*" className="hidden" onChange={(e) => handleImageUpload(e.target.files?.[0] ?? null)} />
               </label>
             </div>
             {editing.imageUrl && (

@@ -177,7 +177,7 @@ export default function AdminSettingsPage() {
                 <input type="text" className="flex-1 border border-gray-200 rounded-xl px-3 py-2 text-sm" value={hero.backgroundImage || ""} onChange={(e) => setHero({ ...hero, backgroundImage: e.target.value })} placeholder="URL or /uploads/..." />
                 <label className="px-3 py-2 bg-gray-100 text-gray-600 text-sm rounded-xl cursor-pointer hover:bg-gray-200 transition-colors whitespace-nowrap">
                   {uploadingImage === "bg" ? "..." : "Upload"}
-                  <input type="file" accept="image/*" className="hidden" onChange={(e) => handleImageUpload("bg", e.target.files?.[0])} />
+                  <input type="file" accept="image/*" className="hidden" onChange={(e) => handleImageUpload("bg", e.target.files?.[0] ?? null)} />
                 </label>
               </div>
             </div>
@@ -187,7 +187,7 @@ export default function AdminSettingsPage() {
                 <input type="text" className="flex-1 border border-gray-200 rounded-xl px-3 py-2 text-sm" value={hero.heroImage || ""} onChange={(e) => setHero({ ...hero, heroImage: e.target.value })} placeholder="URL or /uploads/..." />
                 <label className="px-3 py-2 bg-gray-100 text-gray-600 text-sm rounded-xl cursor-pointer hover:bg-gray-200 transition-colors whitespace-nowrap">
                   {uploadingImage === "hero" ? "..." : "Upload"}
-                  <input type="file" accept="image/*" className="hidden" onChange={(e) => handleImageUpload("hero", e.target.files?.[0])} />
+                  <input type="file" accept="image/*" className="hidden" onChange={(e) => handleImageUpload("hero", e.target.files?.[0] ?? null)} />
                 </label>
               </div>
             </div>

@@ -11,7 +11,11 @@ type Props = {
   params: Promise<{ locale: string }>;
 };
 
-const FALLBACK_ITEMS = [
+const FALLBACK_ITEMS: Array<{
+  key: string; nameEn: string; nameAr: string; icon: string; basePrice: number;
+  unitEn: string; unitAr: string;
+  shortDescEn?: string; shortDescAr?: string; imageUrl?: string;
+}> = [
   { key: "sofa", nameEn: "Sofa", nameAr: "أريكة", icon: "lucide:sofa", basePrice: 150, unitEn: "seat", unitAr: "مقعد", shortDescEn: "Premium deep clean & hydrophobic protection for sofas and couches.", shortDescAr: "تنظيف عميق وحماية مقاومة للماء للأرائك والمجالس." },
   { key: "mattress", nameEn: "Mattress", nameAr: "مرتبة", icon: "lucide:bed", basePrice: 120, unitEn: "unit", unitAr: "وحدة", shortDescEn: "Sanitize & protect your mattress from allergens and spills.", shortDescAr: "عقم واحمي مرتبتك من مسببات الحساسية والسكبات." },
   { key: "chair", nameEn: "Dining Chair", nameAr: "كرسي طعام", icon: "lucide:armchair", basePrice: 40, unitEn: "chair", unitAr: "كرسي", shortDescEn: "Restore and protect dining chairs from daily wear and spills.", shortDescAr: "جدّد واحمِ كراسي طعامك من التآكل اليومي والسكبات." },
