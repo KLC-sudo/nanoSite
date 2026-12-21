@@ -25,9 +25,10 @@ ENV NEXT_TELEMETRY_DISABLED=1
 
 # Copy production dependencies only
 COPY --from=deps /app/node_modules ./node_modules
+COPY --from=deps /app/package.json ./package.json
 
 # Rebuild sharp for the platform (needed when node_modules is copied between stages)
-RUN npm rebuild sharp 2>/dev/null || true
+RUN npm rebuild sharp 2>&1 || echo "Sharp rebuild skipped"
 
 # Next.js standalone output
 COPY --from=builder /app/.next/standalone ./
