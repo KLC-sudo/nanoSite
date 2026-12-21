@@ -41,10 +41,9 @@ type NanoCoating = {
   badgeTextAr: string;
 };
 
-function ImageUploader({ label, value, onUrlChange, cropAspect }: { label: string; value: string; onUrlChange: (url: string) => void; cropAspect?: string }) {
+function ImageUploader({ label, value, onUrlChange, showResize }: { label: string; value: string; onUrlChange: (url: string) => void; showResize?: boolean }) {
   const [uploading, setUploading] = useState(false);
-  const [showCrop, setShowCrop] = useState(false);
-  const [cropPercent, setCropPercent] = useState(100);
+  const [resizePercent, setResizePercent] = useState(100);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleUpload = async (file: File | null) => {
@@ -53,6 +52,10 @@ function ImageUploader({ label, value, onUrlChange, cropAspect }: { label: strin
     try {
       const formData = new FormData();
       formData.append("file", file);
+      // Send resize target if we have one
+      if (showResize && resizePercent < 100) {
+        formData.append("size", String(resizePercent));
+      }
       const res = await fetch("/api/admin/upload", { method: "POST", body: formData });
       const data = await res.json();
       if (data.success) onUrlChange(data.url);
@@ -66,27 +69,30 @@ function ImageUploader({ label, value, onUrlChange, cropAspect }: { label: strin
       <div className="flex gap-3 items-start">
         <div className="flex-1 space-y-2">
           <div className="flex gap-2">
-            <input type="text" className="flex-1 border border-gray-200 rounded-xl px-3 py-2 text-sm" value={value} onChange={(e) => onUrlChange(e.target.value)} placeholder="URL or /uploads/..." />
+            <input type="text" className="flex-1 border border-gray-200 rounded-xl px-3 py-2 text-sm" value={value} onChange={(e) => onUrlChange(e.target.value)} placeholder="URL or /api/uploads/..." />
             <label className="px-3 py-2 bg-white border border-gray-200 text-gray-600 text-sm rounded-xl cursor-pointer hover:bg-gray-50 transition-colors whitespace-nowrap">
               {uploading ? "..." : "Upload"}
               <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={(e) => handleUpload(e.target.files?.[0] ?? null)} />
             </label>
-            {cropAspect && value && (
-              <button onClick={() => setShowCrop(!showCrop)} className="px-3 py-2 bg-white border border-gray-200 text-gray-600 text-sm rounded-xl hover:bg-gray-50 transition-colors whitespace-nowrap">
-                Crop
-              </button>
-            )}
           </div>
-          {showCrop && value && (
+          {showResize && value && (
             <div className="bg-white rounded-lg border border-gray-200 p-3">
-              <p className="text-xs text-gray-500 mb-2">Resize: {cropPercent}%</p>
+              <div className="flex items-center justify-between mb-2">
+                <p className="text-xs text-gray-500">Resize width: <strong>{Math.round(resizePercent * 8)}px</strong></p>
+                <button
+                  onClick={() => handleUpload(fileInputRef.current?.files?.[0] ?? null)}
+                  className="text-xs font-semibold text-brand-500 hover:text-brand-600"
+                >
+                  Re-upload at this size
+                </button>
+              </div>
               <input
-                type="range" min={10} max={100} value={cropPercent}
-                onChange={(e) => setCropPercent(Number(e.target.value))}
+                type="range" min={10} max={100} value={resizePercent}
+                onChange={(e) => setResizePercent(Number(e.target.value))}
                 className="w-full h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-brand-500"
               />
-              <div className="mt-3 overflow-hidden rounded-lg border border-gray-200" style={{ width: `${cropPercent}%`, maxWidth: "240px" }}>
-                <img src={value} alt="preview" className="w-full h-auto" style={{ aspectRatio: cropAspect || undefined, objectFit: "cover" }} />
+              <div className="mt-3 overflow-hidden rounded-lg border border-gray-200 mx-auto" style={{ maxWidth: "200px" }}>
+                <img src={value} alt="preview" className="w-full h-auto" style={{ objectFit: "cover" }} />
               </div>
             </div>
           )}
@@ -174,8 +180,8 @@ export default function AdminSettingsPage() {
             <ImageIcon className="w-4 h-4 text-brand-500" /> Branding
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <ImageUploader label="Logo (png, jpg, gif)" value={settings.logo || ""} onUrlChange={(url) => setSettings({ ...settings, logo: url })} />
-            <ImageUploader label="Favicon (32x32 recommended)" value={settings.favicon || ""} onUrlChange={(url) => setSettings({ ...settings, favicon: url })} />
+            <ImageUploader label="Logo (png, jpg, gif)" value={settings.logo || ""} onUrlChange={(url) => setSettings({ ...settings, logo: url })} showResize />
+            <ImageUploader label="Favicon (32x32 recommended)" value={settings.favicon || ""} onUrlChange={(url) => setSettings({ ...settings, favicon: url })} showResize />
           </div>
         </div>
 

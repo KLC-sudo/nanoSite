@@ -7,6 +7,9 @@ import { TrustSection } from "@/components/trust/TrustSection";
 import { CtaSection } from "@/components/cta/CtaSection";
 import { db } from "@/lib/prisma";
 
+// Force dynamic rendering so every request hits the DB (reflects live CMS changes)
+export const dynamic = "force-dynamic";
+
 type Props = {
   params: Promise<{ locale: string }>;
 };

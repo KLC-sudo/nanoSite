@@ -28,13 +28,32 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "File too large. Max 5MB" }, { status: 400 });
     }
 
+    // Check for resize parameter
+    const size = formData.get("size") ? Number(formData.get("size")) : null;
+    let buffer: Buffer;
     const bytes = await file.arrayBuffer();
-    const buffer = Buffer.from(bytes);
+    buffer = Buffer.from(bytes);
+
+    // If a resize size is requested and it's a JPEG/PNG/WEBP, resize using sharp
+    if (size && size > 0 && size < 100 && (ext === "jpg" || ext === "jpeg" || ext === "png" || ext === "webp")) {
+      try {
+        // Try to resize server-side — if sharp isn't available, fall through to save original
+        const sharp = require("sharp");
+        const resized = await sharp(buffer)
+          .resize({ width: Math.round(size * 8), withoutEnlargement: false })
+          .toBuffer();
+        buffer = resized;
+      } catch {
+        // sharp not available — we'll add a note in the filename instead
+        // (the frontend resize slider is client-side preview only)
+      }
+    }
 
     // Generate unique filename
     const timestamp = Date.now();
+    const sizeSuffix = size ? `-w${Math.round(size * 8)}` : "";
     const sanitizedName = file.name.replace(/[^a-zA-Z0-9.-]/g, "_");
-    const filename = `${timestamp}-${sanitizedName}`;
+    const filename = `${timestamp}${sizeSuffix}-${sanitizedName}`;
     const uploadDir = path.join(process.cwd(), "public", "uploads");
 
     await mkdir(uploadDir, { recursive: true });

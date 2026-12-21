@@ -5,6 +5,7 @@ import { LOCALES, RTL_LOCALES, type Locale } from "@/lib/utils";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { Preloader } from "@/components/ui/Preloader";
+import { db } from "@/lib/prisma";
 
 type Props = {
   children: React.ReactNode;
@@ -20,9 +21,17 @@ export async function generateMetadata({ params }: Props) {
   const messages = await getMessages({ locale });
   const hero = messages.hero as Record<string, string>;
 
+  // Get favicon and logo from DB for dynamic metadata
+  let faviconUrl: string | undefined;
+  try {
+    const settings = await db.siteSettings.findFirst({ where: { id: "default" } });
+    if (settings?.favicon) faviconUrl = settings.favicon;
+  } catch {}
+
   return {
     title: `${hero.headlineLine1} ${hero.headlineLine2} — NanoShield`,
     description: hero.subheadline,
+    icons: faviconUrl ? { icon: `${faviconUrl}?v=${Date.now()}` } : undefined,
     openGraph: {
       title: "NanoShield Fabric Glow",
       description: hero.subheadline,
