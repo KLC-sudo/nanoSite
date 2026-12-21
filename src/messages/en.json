@@ -24,6 +24,15 @@
     "hydrophobicDemo": "Hydrophobic Demo",
     "nanoShieldActive": "Nano Shield Active"
   },
+  "services": {
+    "badge": "Our Services",
+    "title": "Professional Fabric Care & Protection",
+    "subtitle": "From deep cleaning to German-standard nano-coating — we treat every fabric surface with premium care.",
+    "nanoTag": "Nano Shield",
+    "waterTag": "Water Resistant",
+    "deepTag": "Deep Clean",
+    "bookNow": "Book Now"
+  },
   "calculator": {
     "badge": "Instant Quote",
     "title": "Calculate Your Price",

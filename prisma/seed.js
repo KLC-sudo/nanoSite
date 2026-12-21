@@ -1,8 +1,20 @@
 const { PrismaClient } = require("@prisma/client");
+const bcrypt = require("bcryptjs");
 const prisma = new PrismaClient();
 
 async function main() {
   console.log("Seeding database...");
+
+  // Admin User
+  const adminEmail = process.env.ADMIN_EMAIL || "admin@nanoshield.ae";
+  const adminPass = process.env.ADMIN_PASSWORD || "nanoshield-admin-2024";
+  const passwordHash = await bcrypt.hash(adminPass, 12);
+  await prisma.adminUser.upsert({
+    where: { email: adminEmail },
+    update: { passwordHash, name: "Admin" },
+    create: { email: adminEmail, passwordHash, name: "Admin", role: "admin" },
+  });
+  console.log(`Admin user: ${adminEmail} / ${adminPass}`);
 
   // Site Settings
   await prisma.siteSettings.upsert({
@@ -58,11 +70,46 @@ async function main() {
 
   // Service Items
   const items = [
-    { key: "sofa", nameEn: "Sofa", nameAr: "أريكة", icon: "lucide:sofa", basePrice: 150, unitEn: "seat", unitAr: "مقعد", sortOrder: 1 },
-    { key: "mattress", nameEn: "Mattress", nameAr: "مرتبة", icon: "lucide:bed", basePrice: 120, unitEn: "unit", unitAr: "وحدة", sortOrder: 2 },
-    { key: "chair", nameEn: "Dining Chair", nameAr: "كرسي طعام", icon: "lucide:armchair", basePrice: 40, unitEn: "chair", unitAr: "كرسي", sortOrder: 3 },
-    { key: "carpet", nameEn: "Carpet", nameAr: "سجاد", icon: "lucide:square", basePrice: 25, unitEn: "m²", unitAr: "م²", sortOrder: 4 },
-    { key: "curtain", nameEn: "Curtain", nameAr: "ستارة", icon: "lucide:blinds", basePrice: 35, unitEn: "m", unitAr: "م", sortOrder: 5 },
+    {
+      key: "sofa", nameEn: "Sofa", nameAr: "أريكة", icon: "lucide:sofa", basePrice: 150, unitEn: "seat", unitAr: "مقعد", sortOrder: 1,
+      descriptionEn: "Deep clean & nano-coating for sectional sofas, couches & loveseats. Removes dust mites, odors & stains.",
+      descriptionAr: "تنظيف عميق وطلاء نانو للأرائك والمجالس. يزيل عث الغبار والروائح والبقع.",
+      shortDescEn: "Premium deep clean & hydrophobic protection for sofas and couches.",
+      shortDescAr: "تنظيف عميق وحماية مقاومة للماء للأرائك والمجالس.",
+      imageUrl: "https://images.unsplash.com/photo-1540574163026-643ea20ade25?w=600&h=400&fit=crop",
+    },
+    {
+      key: "mattress", nameEn: "Mattress", nameAr: "مرتبة", icon: "lucide:bed", basePrice: 120, unitEn: "unit", unitAr: "وحدة", sortOrder: 2,
+      descriptionEn: "Sanitization & nano-coating for mattresses. Eliminates allergens, bacteria & dust mites effectively.",
+      descriptionAr: "تعقيم وطلاء نانو للمراتب. يزيل مسببات الحساسية والبكتيريا وعث الغبار بفعالية.",
+      shortDescEn: "Sanitize & protect your mattress from allergens and spills.",
+      shortDescAr: "عقم واحمي مرتبتك من مسببات الحساسية والسكبات.",
+      imageUrl: "https://images.unsplash.com/photo-1511297487181-12c0634caeeb?w=600&h=400&fit=crop",
+    },
+    {
+      key: "chair", nameEn: "Dining Chair", nameAr: "كرسي طعام", icon: "lucide:armchair", basePrice: 40, unitEn: "chair", unitAr: "كرسي", sortOrder: 3,
+      descriptionEn: "Deep clean & nano-coat your dining chairs. Ideal for fabric upholstery & high-traffic seating.",
+      descriptionAr: "تنظيف عميق وطلاء نانو لكراسي الطعام. مثالي للتنجيد القماشي عالي الاستخدام.",
+      shortDescEn: "Restore and protect dining chairs from daily wear and spills.",
+      shortDescAr: "جدّد واحمِ كراسي طعامك من التآكل اليومي والسكبات.",
+      imageUrl: "https://images.unsplash.com/photo-1519947486511-46149fa0a254?w=600&h=400&fit=crop",
+    },
+    {
+      key: "carpet", nameEn: "Carpet", nameAr: "سجاد", icon: "lucide:square", basePrice: 25, unitEn: "m²", unitAr: "م²", sortOrder: 4,
+      descriptionEn: "Deep extract cleaning & stain protection for carpets and rugs. Restores color & freshness.",
+      descriptionAr: "تنظيف عميق بالاستخراج وحماية من البقع للسجاد والموكيت. يعيد اللون والانتعاش.",
+      shortDescEn: "Professional carpet cleaning with long-lasting stain protection.",
+      shortDescAr: "تنظيف سجاد احترافي مع حماية طويلة الأمد من البقع.",
+      imageUrl: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=600&h=400&fit=crop",
+    },
+    {
+      key: "curtain", nameEn: "Curtain", nameAr: "ستارة", icon: "lucide:blinds", basePrice: 35, unitEn: "m", unitAr: "م", sortOrder: 5,
+      descriptionEn: "Gentle curtain cleaning & nano-coating. Removes dust, odors & allergens without shrinkage.",
+      descriptionAr: "تنظيف لطيف للستائر وطلاء نانو. يزيل الغبار والروائح ومسببات الحساسية دون انكماش.",
+      shortDescEn: "Refresh curtains with gentle cleaning and fabric protection.",
+      shortDescAr: "انعش ستائرك بتنظيف لطيف وحماية للقماش.",
+      imageUrl: "https://images.unsplash.com/photo-1513694203232-719a280e022f?w=600&h=400&fit=crop",
+    },
   ];
 
   for (const item of items) {
@@ -75,11 +122,28 @@ async function main() {
         basePrice: item.basePrice,
         unitEn: item.unitEn,
         unitAr: item.unitAr,
+        descriptionEn: item.descriptionEn,
+        descriptionAr: item.descriptionAr,
+        shortDescEn: item.shortDescEn,
+        shortDescAr: item.shortDescAr,
+        imageUrl: item.imageUrl,
         sortOrder: item.sortOrder,
         active: true,
       },
       create: {
-        ...item,
+        key: item.key,
+        nameEn: item.nameEn,
+        nameAr: item.nameAr,
+        icon: item.icon,
+        basePrice: item.basePrice,
+        unitEn: item.unitEn,
+        unitAr: item.unitAr,
+        descriptionEn: item.descriptionEn,
+        descriptionAr: item.descriptionAr,
+        shortDescEn: item.shortDescEn,
+        shortDescAr: item.shortDescAr,
+        imageUrl: item.imageUrl,
+        sortOrder: item.sortOrder,
         active: true,
       },
     });

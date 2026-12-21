@@ -1,5 +1,6 @@
 import { setRequestLocale } from "next-intl/server";
 import { HeroSection } from "@/components/hero/HeroSection";
+import { ServicesSection } from "@/components/services/ServicesSection";
 import { CalculatorSection } from "@/components/calculator/CalculatorSection";
 import { ComparisonSection } from "@/components/comparison/ComparisonSection";
 import { TrustSection } from "@/components/trust/TrustSection";
@@ -11,11 +12,11 @@ type Props = {
 };
 
 const FALLBACK_ITEMS = [
-  { key: "sofa", nameEn: "Sofa", nameAr: "أريكة", icon: "lucide:sofa", basePrice: 150, unitEn: "seat", unitAr: "مقعد" },
-  { key: "mattress", nameEn: "Mattress", nameAr: "مرتبة", icon: "lucide:bed", basePrice: 120, unitEn: "unit", unitAr: "وحدة" },
-  { key: "chair", nameEn: "Dining Chair", nameAr: "كرسي طعام", icon: "lucide:armchair", basePrice: 40, unitEn: "chair", unitAr: "كرسي" },
-  { key: "carpet", nameEn: "Carpet", nameAr: "سجاد", icon: "lucide:square", basePrice: 25, unitEn: "m²", unitAr: "م²" },
-  { key: "curtain", nameEn: "Curtain", nameAr: "ستارة", icon: "lucide:blinds", basePrice: 35, unitEn: "m", unitAr: "م" },
+  { key: "sofa", nameEn: "Sofa", nameAr: "أريكة", icon: "lucide:sofa", basePrice: 150, unitEn: "seat", unitAr: "مقعد", shortDescEn: "Premium deep clean & hydrophobic protection for sofas and couches.", shortDescAr: "تنظيف عميق وحماية مقاومة للماء للأرائك والمجالس." },
+  { key: "mattress", nameEn: "Mattress", nameAr: "مرتبة", icon: "lucide:bed", basePrice: 120, unitEn: "unit", unitAr: "وحدة", shortDescEn: "Sanitize & protect your mattress from allergens and spills.", shortDescAr: "عقم واحمي مرتبتك من مسببات الحساسية والسكبات." },
+  { key: "chair", nameEn: "Dining Chair", nameAr: "كرسي طعام", icon: "lucide:armchair", basePrice: 40, unitEn: "chair", unitAr: "كرسي", shortDescEn: "Restore and protect dining chairs from daily wear and spills.", shortDescAr: "جدّد واحمِ كراسي طعامك من التآكل اليومي والسكبات." },
+  { key: "carpet", nameEn: "Carpet", nameAr: "سجاد", icon: "lucide:square", basePrice: 25, unitEn: "m²", unitAr: "م²", shortDescEn: "Professional carpet cleaning with long-lasting stain protection.", shortDescAr: "تنظيف سجاد احترافي مع حماية طويلة الأمد من البقع." },
+  { key: "curtain", nameEn: "Curtain", nameAr: "ستارة", icon: "lucide:blinds", basePrice: 35, unitEn: "m", unitAr: "م", shortDescEn: "Refresh curtains with gentle cleaning and fabric protection.", shortDescAr: "انعش ستائرك بتنظيف لطيف وحماية للقماش." },
 ];
 
 export default async function HomePage({ params }: Props) {
@@ -39,6 +40,9 @@ export default async function HomePage({ params }: Props) {
         basePrice: item.basePrice as number,
         unitEn: item.unitEn as string,
         unitAr: item.unitAr as string,
+        shortDescEn: (item.shortDescEn as string) || undefined,
+        shortDescAr: (item.shortDescAr as string) || undefined,
+        imageUrl: (item.imageUrl as string) || undefined,
       }));
     }
     if (nanoConfig) nanoSurcharge = nanoConfig.surchargePercent;
@@ -49,6 +53,7 @@ export default async function HomePage({ params }: Props) {
   return (
     <>
       <HeroSection />
+      <ServicesSection serviceItems={serviceItems} />
       <CalculatorSection serviceItems={serviceItems} nanoSurcharge={nanoSurcharge} />
       <ComparisonSection />
       <TrustSection />

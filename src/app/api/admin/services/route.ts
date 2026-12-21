@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/prisma";
 import { z } from "zod";
+import { verifyToken } from "@/lib/auth";
 
 const serviceSchema = z.object({
   key: z.string(),
@@ -10,18 +11,28 @@ const serviceSchema = z.object({
   basePrice: z.number().min(0),
   unitEn: z.string(),
   unitAr: z.string(),
+  descriptionEn: z.string().optional(),
+  descriptionAr: z.string().optional(),
+  shortDescEn: z.string().optional(),
+  shortDescAr: z.string().optional(),
+  imageUrl: z.string().optional(),
   sortOrder: z.number().optional(),
   active: z.boolean().optional(),
 });
 
 // GET all service items
-export async function GET() {
+export async function GET(req: NextRequest) {
+  const user = verifyToken(req);
+  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const items = await db.serviceItem.findMany({ orderBy: { sortOrder: "asc" } });
   return NextResponse.json(items);
 }
 
 // PUT upsert service item
 export async function PUT(req: NextRequest) {
+  const user = verifyToken(req);
+  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
   try {
     const body = await req.json();
     const data = serviceSchema.parse(body);
@@ -43,6 +54,9 @@ export async function PUT(req: NextRequest) {
 
 // DELETE service item
 export async function DELETE(req: NextRequest) {
+  const user = verifyToken(req);
+  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
   try {
     const { key } = await req.json();
     if (!key) return NextResponse.json({ error: "Key required" }, { status: 400 });

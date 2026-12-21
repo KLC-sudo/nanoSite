@@ -1,9 +1,12 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/prisma";
 import { z } from "zod";
+import { verifyToken } from "@/lib/auth";
 
 // GET all settings
-export async function GET() {
+export async function GET(req: NextRequest) {
+  const user = verifyToken(req);
+  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   try {
     const [siteSettings, hero, nanoCoating] = await Promise.all([
       db.siteSettings.findFirst({ where: { id: "default" } }),
@@ -53,7 +56,9 @@ const updateSchema = z.object({
     .optional(),
 });
 
-export async function PUT(req: Request) {
+export async function PUT(req: NextRequest) {
+  const user = verifyToken(req);
+  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   try {
     const body = await req.json();
     const data = updateSchema.parse(body);

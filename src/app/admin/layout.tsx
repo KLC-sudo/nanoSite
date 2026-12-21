@@ -1,7 +1,8 @@
 "use client";
 
+import { useEffect, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import {
   LayoutDashboard,
   CalendarCheck,
@@ -10,8 +11,9 @@ import {
   Star,
   HelpCircle,
   Tag,
+  LogOut,
+  ShieldCheck,
   BarChart3,
-  FileText,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -27,6 +29,44 @@ const NAV = [
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const [authed, setAuthed] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    fetch("/api/admin/me")
+      .then((r) => {
+        if (r.status === 401) {
+          setAuthed(false);
+          router.push("/admin/login");
+        } else {
+          setAuthed(true);
+        }
+      })
+      .catch(() => {
+        setAuthed(false);
+        router.push("/admin/login");
+      });
+  }, [router]);
+
+  const handleLogout = async () => {
+    await fetch("/api/admin/logout", { method: "POST" });
+    router.push("/admin/login");
+  };
+
+  // Don't wrap login page with sidebar
+  if (pathname === "/admin/login") {
+    return <>{children}</>;
+  }
+
+  if (authed === null) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+        <div className="w-10 h-10 border-2 border-brand-500 border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
+
+  if (!authed) return null;
 
   return (
     <div className="min-h-screen bg-gray-50 flex">
@@ -57,13 +97,21 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             );
           })}
         </nav>
-        <div className="px-3 py-4 border-t border-white/10">
+        <div className="px-3 py-4 border-t border-white/10 space-y-2">
           <Link
             href="/en"
             className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-white/70 hover:bg-white/10 hover:text-white transition-colors"
           >
+            <ShieldCheck className="w-4 h-4" />
             View Site
           </Link>
+          <button
+            onClick={handleLogout}
+            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-white/70 hover:bg-white/10 hover:text-red-300 transition-colors"
+          >
+            <LogOut className="w-4 h-4" />
+            Logout
+          </button>
         </div>
       </aside>
 

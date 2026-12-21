@@ -41,7 +41,7 @@ model Hero {
   updatedAt       DateTime @updatedAt
 }
 
-// ── Service Items (calculator) ────────────────────────────────────
+// ── Service Items (showcase & calculator) ─────────────────────────
 model ServiceItem {
   id              String   @id @default(cuid())
   key             String   @unique // sofa, mattress, chair, carpet, curtain
@@ -53,6 +53,9 @@ model ServiceItem {
   unitAr          String
   descriptionEn   String?
   descriptionAr   String?
+  shortDescEn     String?  // for showcase cards
+  shortDescAr     String?
+  imageUrl        String?  // showcase image
   sortOrder       Int      @default(0)
   active          Boolean  @default(true)
   createdAt       DateTime @default(now())
