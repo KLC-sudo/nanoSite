@@ -1,10 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Save, Globe, Phone, Mail, Image as ImageIcon } from "lucide-react";
+import { useEffect, useState, useRef } from "react";
+import { Save, Globe, Phone, Image as ImageIcon } from "lucide-react";
 
 type SiteSettings = {
   id: string;
+  logo: string;
+  favicon: string;
   whatsappNumber: string;
   phone: string;
   email: string;
@@ -25,6 +27,8 @@ type Hero = {
   ctaTextAr: string;
   backgroundImage: string;
   heroImage: string;
+  comparisonBefore: string;
+  comparisonAfter: string;
 };
 
 type NanoCoating = {
@@ -37,16 +41,75 @@ type NanoCoating = {
   badgeTextAr: string;
 };
 
+function ImageUploader({ label, value, onUrlChange, cropAspect }: { label: string; value: string; onUrlChange: (url: string) => void; cropAspect?: string }) {
+  const [uploading, setUploading] = useState(false);
+  const [showCrop, setShowCrop] = useState(false);
+  const [cropPercent, setCropPercent] = useState(100);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleUpload = async (file: File | null) => {
+    if (!file) return;
+    setUploading(true);
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      const res = await fetch("/api/admin/upload", { method: "POST", body: formData });
+      const data = await res.json();
+      if (data.success) onUrlChange(data.url);
+    } catch {}
+    setUploading(false);
+  };
+
+  return (
+    <div className="border border-gray-100 rounded-xl p-4 bg-gray-50/50">
+      <label className="block text-xs font-medium text-gray-500 mb-2">{label}</label>
+      <div className="flex gap-3 items-start">
+        <div className="flex-1 space-y-2">
+          <div className="flex gap-2">
+            <input type="text" className="flex-1 border border-gray-200 rounded-xl px-3 py-2 text-sm" value={value} onChange={(e) => onUrlChange(e.target.value)} placeholder="URL or /uploads/..." />
+            <label className="px-3 py-2 bg-white border border-gray-200 text-gray-600 text-sm rounded-xl cursor-pointer hover:bg-gray-50 transition-colors whitespace-nowrap">
+              {uploading ? "..." : "Upload"}
+              <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={(e) => handleUpload(e.target.files?.[0] ?? null)} />
+            </label>
+            {cropAspect && value && (
+              <button onClick={() => setShowCrop(!showCrop)} className="px-3 py-2 bg-white border border-gray-200 text-gray-600 text-sm rounded-xl hover:bg-gray-50 transition-colors whitespace-nowrap">
+                Crop
+              </button>
+            )}
+          </div>
+          {showCrop && value && (
+            <div className="bg-white rounded-lg border border-gray-200 p-3">
+              <p className="text-xs text-gray-500 mb-2">Resize: {cropPercent}%</p>
+              <input
+                type="range" min={10} max={100} value={cropPercent}
+                onChange={(e) => setCropPercent(Number(e.target.value))}
+                className="w-full h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-brand-500"
+              />
+              <div className="mt-3 overflow-hidden rounded-lg border border-gray-200" style={{ width: `${cropPercent}%`, maxWidth: "240px" }}>
+                <img src={value} alt="preview" className="w-full h-auto" style={{ aspectRatio: cropAspect || undefined, objectFit: "cover" }} />
+              </div>
+            </div>
+          )}
+        </div>
+        {value && (
+          <div className="w-20 h-20 shrink-0 rounded-lg overflow-hidden border border-gray-200 bg-white">
+            <img src={value} alt="thumb" className="w-full h-full object-cover" />
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export default function AdminSettingsPage() {
   const [settings, setSettings] = useState<SiteSettings | null>(null);
   const [hero, setHero] = useState<Hero | null>(null);
   const [nano, setNano] = useState<NanoCoating | null>(null);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
-  const [uploadingImage, setUploadingImage] = useState<string | null>(null);
 
   useEffect(() => {
-    fetch("/api/admin/settings")
+    fetch("/api/admin/settings", { credentials: "include" })
       .then((r) => r.json())
       .then((data) => {
         setSettings(data.siteSettings);
@@ -55,22 +118,6 @@ export default function AdminSettingsPage() {
       })
       .catch(() => {});
   }, []);
-
-  const handleImageUpload = async (target: string, file: File | null) => {
-    if (!file) return;
-    setUploadingImage(target);
-    try {
-      const formData = new FormData();
-      formData.append("file", file);
-      const res = await fetch("/api/admin/upload", { method: "POST", body: formData });
-      const data = await res.json();
-      if (data.success) {
-        if (target === "bg") setHero({ ...hero!, backgroundImage: data.url });
-        if (target === "hero") setHero({ ...hero!, heroImage: data.url });
-      }
-    } catch {}
-    setUploadingImage(null);
-  };
 
   const save = async () => {
     setSaving(true);
@@ -82,6 +129,7 @@ export default function AdminSettingsPage() {
 
       await fetch("/api/admin/settings", {
         method: "PUT",
+        credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
       });
@@ -116,19 +164,27 @@ export default function AdminSettingsPage() {
       </div>
 
       {message && (
-        <div className="mb-6 px-4 py-3 bg-emerald-50 text-emerald-700 text-sm rounded-xl">
-          {message}
-        </div>
+        <div className="mb-6 px-4 py-3 bg-emerald-50 text-emerald-700 text-sm rounded-xl">{message}</div>
       )}
 
       <div className="space-y-6">
+        {/* Branding */}
+        <div className="bg-white rounded-xl border border-gray-100 p-6 shadow-sm">
+          <h3 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
+            <ImageIcon className="w-4 h-4 text-brand-500" /> Branding
+          </h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <ImageUploader label="Logo (png, jpg, gif)" value={settings.logo || ""} onUrlChange={(url) => setSettings({ ...settings, logo: url })} />
+            <ImageUploader label="Favicon (32x32 recommended)" value={settings.favicon || ""} onUrlChange={(url) => setSettings({ ...settings, favicon: url })} />
+          </div>
+        </div>
+
         {/* Hero Content */}
         <div className="bg-white rounded-xl border border-gray-100 p-6 shadow-sm">
           <h3 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
             <ImageIcon className="w-4 h-4 text-brand-500" /> Hero Section Content
           </h3>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            {/* EN fields */}
             <div className="space-y-3">
               <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider">English</p>
               <div>
@@ -148,7 +204,6 @@ export default function AdminSettingsPage() {
                 <input className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm" value={hero.ctaTextEn} onChange={(e) => setHero({ ...hero, ctaTextEn: e.target.value })} />
               </div>
             </div>
-            {/* AR fields */}
             <div className="space-y-3">
               <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider">العربية</p>
               <div>
@@ -169,28 +224,23 @@ export default function AdminSettingsPage() {
               </div>
             </div>
           </div>
+
           {/* Hero images */}
-          <div className="grid grid-cols-2 gap-4 mt-6 pt-6 border-t border-gray-100">
-            <div>
-              <label className="block text-xs font-medium text-gray-500 mb-2">Background Image</label>
-              <div className="flex gap-3 items-center">
-                <input type="text" className="flex-1 border border-gray-200 rounded-xl px-3 py-2 text-sm" value={hero.backgroundImage || ""} onChange={(e) => setHero({ ...hero, backgroundImage: e.target.value })} placeholder="URL or /uploads/..." />
-                <label className="px-3 py-2 bg-gray-100 text-gray-600 text-sm rounded-xl cursor-pointer hover:bg-gray-200 transition-colors whitespace-nowrap">
-                  {uploadingImage === "bg" ? "..." : "Upload"}
-                  <input type="file" accept="image/*" className="hidden" onChange={(e) => handleImageUpload("bg", e.target.files?.[0] ?? null)} />
-                </label>
-              </div>
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-gray-500 mb-2">Hero Image</label>
-              <div className="flex gap-3 items-center">
-                <input type="text" className="flex-1 border border-gray-200 rounded-xl px-3 py-2 text-sm" value={hero.heroImage || ""} onChange={(e) => setHero({ ...hero, heroImage: e.target.value })} placeholder="URL or /uploads/..." />
-                <label className="px-3 py-2 bg-gray-100 text-gray-600 text-sm rounded-xl cursor-pointer hover:bg-gray-200 transition-colors whitespace-nowrap">
-                  {uploadingImage === "hero" ? "..." : "Upload"}
-                  <input type="file" accept="image/*" className="hidden" onChange={(e) => handleImageUpload("hero", e.target.files?.[0] ?? null)} />
-                </label>
-              </div>
-            </div>
+          <div className="mt-6 pt-6 border-t border-gray-100 space-y-4">
+            <ImageUploader label="Background Image" value={hero.backgroundImage || ""} onUrlChange={(url) => setHero({ ...hero, backgroundImage: url })} />
+            <ImageUploader label="Hero Foreground Image" value={hero.heroImage || ""} onUrlChange={(url) => setHero({ ...hero, heroImage: url })} />
+          </div>
+        </div>
+
+        {/* See The Difference — Comparison Images */}
+        <div className="bg-white rounded-xl border border-gray-100 p-6 shadow-sm">
+          <h3 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
+            <ImageIcon className="w-4 h-4 text-brand-500" /> Comparison Slider — See The Difference
+          </h3>
+          <p className="text-xs text-gray-400 mb-4">Upload side-by-side before/after images for the interactive comparison slider.</p>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <ImageUploader label="Before (Untreated)" value={hero.comparisonBefore || ""} onUrlChange={(url) => setHero({ ...hero, comparisonBefore: url })} />
+            <ImageUploader label="After (Nano Shield)" value={hero.comparisonAfter || ""} onUrlChange={(url) => setHero({ ...hero, comparisonAfter: url })} />
           </div>
         </div>
 

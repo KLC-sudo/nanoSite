@@ -26,7 +26,7 @@ export default function AdminBookingsPage() {
 
   const load = () => {
     const url = filter ? `/api/admin/bookings?status=${filter}` : "/api/admin/bookings";
-    fetch(url)
+    fetch(url, { credentials: "include" })
       .then((r) => r.json())
       .then((data) => {
         setBookings(data.bookings || []);
@@ -42,6 +42,7 @@ export default function AdminBookingsPage() {
   const updateStatus = async (id: string, status: string) => {
     await fetch("/api/admin/bookings", {
       method: "PATCH",
+      credentials: "include",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id, status }),
     });
@@ -52,6 +53,7 @@ export default function AdminBookingsPage() {
     if (!confirm("Delete this booking?")) return;
     await fetch("/api/admin/bookings", {
       method: "DELETE",
+      credentials: "include",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id }),
     });

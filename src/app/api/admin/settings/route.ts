@@ -22,6 +22,8 @@ export async function GET(req: NextRequest) {
 const updateSchema = z.object({
   siteSettings: z
     .object({
+      logo: z.string().optional(),
+      favicon: z.string().optional(),
       whatsappNumber: z.string().optional(),
       phone: z.string().optional(),
       email: z.string().optional(),
@@ -43,6 +45,8 @@ const updateSchema = z.object({
       ctaTextAr: z.string().optional(),
       backgroundImage: z.string().optional(),
       heroImage: z.string().optional(),
+      comparisonBefore: z.string().optional(),
+      comparisonAfter: z.string().optional(),
     })
     .optional(),
   nanoCoating: z

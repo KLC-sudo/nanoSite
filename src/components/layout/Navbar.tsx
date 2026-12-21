@@ -1,10 +1,9 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslations, useLocale } from "next-intl";
 import Link from "next/link";
-import { Droplets, Menu, X, Calculator } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { Droplets, Menu, X } from "lucide-react";
 
 const NAV_LINKS = [
   { href: "#calculator", tKey: "pricing" },
@@ -17,6 +16,18 @@ export function Navbar() {
   const locale = useLocale();
   const navRef = useRef<HTMLElement>(null);
   const mobileMenuRef = useRef<HTMLDivElement>(null);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [logoUrl, setLogoUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    // Fetch logo from site settings
+    fetch("/api/settings")
+      .then((r) => r.json())
+      .then((data) => {
+        if (data?.siteSettings?.logo) setLogoUrl(data.siteSettings.logo);
+      })
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     const nav = navRef.current;
@@ -55,7 +66,20 @@ export function Navbar() {
     return () => window.removeEventListener("scroll", updateNav);
   }, []);
 
+  // Close mobile menu on route change / resize
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth >= 768) {
+        setMobileOpen(false);
+        if (mobileMenuRef.current) mobileMenuRef.current.classList.add("hidden");
+      }
+    };
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
   const toggleMobile = (open: boolean) => {
+    setMobileOpen(open);
     if (mobileMenuRef.current) {
       mobileMenuRef.current.classList.toggle("hidden", !open);
     }
@@ -72,15 +96,21 @@ export function Navbar() {
       >
         <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
           <Link href={`/${locale}`} className="flex items-center gap-2 group">
-            <div className="w-9 h-9 rounded-xl bg-brand-500 flex items-center justify-center group-hover:shadow-lg group-hover:shadow-brand-500/30 transition-all duration-300 ts-icon">
-              <Droplets className="w-5 h-5 text-white" />
-            </div>
-            <span
-              id="navLogo"
-              className="font-bold text-lg tracking-tight text-white ts-strong transition-colors duration-300"
-            >
-              NanoShield
-            </span>
+            {logoUrl ? (
+              <img src={logoUrl} alt="NanoShield" className="h-9 w-auto" />
+            ) : (
+              <>
+                <div className="w-9 h-9 rounded-xl bg-brand-500 flex items-center justify-center group-hover:shadow-lg group-hover:shadow-brand-500/30 transition-all duration-300 ts-icon">
+                  <Droplets className="w-5 h-5 text-white" />
+                </div>
+                <span
+                  id="navLogo"
+                  className="font-bold text-lg tracking-tight text-white ts-strong transition-colors duration-300"
+                >
+                  NanoShield
+                </span>
+              </>
+            )}
           </Link>
 
           <div className="hidden md:flex items-center gap-8">
@@ -111,6 +141,7 @@ export function Navbar() {
             id="mobileMenuBtn"
             className="md:hidden text-white ts-icon p-2"
             onClick={() => toggleMobile(true)}
+            aria-label="Open menu"
           >
             <Menu className="w-6 h-6" />
           </button>
@@ -122,7 +153,6 @@ export function Navbar() {
         ref={mobileMenuRef}
         className="fixed inset-0 z-40 bg-brand-900/95 backdrop-blur-md flex flex-col items-center justify-center gap-6 hidden"
         onClick={(e) => {
-          // Close when tapping the backdrop (not a child link/button)
           if (e.target === mobileMenuRef.current) toggleMobile(false);
         }}
       >
@@ -153,6 +183,7 @@ export function Navbar() {
         <Link
           href={`/${otherLocale}`}
           className="text-white/70 text-sm font-medium hover:text-white transition-colors border border-white/20 px-4 py-2 rounded-lg mt-2"
+          onClick={() => toggleMobile(false)}
         >
           {otherLocale === "en" ? "English" : "العربية"}
         </Link>

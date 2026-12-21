@@ -37,7 +37,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     // Skip auth check on login page
     if (isLoginPage) return;
 
-    fetch("/api/admin/me")
+    fetch("/api/admin/me", { credentials: "include" })
       .then((r) => {
         if (r.status === 401) {
           setAuthed(false);
@@ -53,7 +53,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   }, [router, isLoginPage]);
 
   const handleLogout = async () => {
-    await fetch("/api/admin/logout", { method: "POST" });
+    await fetch("/api/admin/logout", { method: "POST", credentials: "include" });
     router.push("/admin/login");
   };
 

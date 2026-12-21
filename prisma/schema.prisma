@@ -37,6 +37,8 @@ model Hero {
   backgroundImage String?
   featureBadges   Json     @default("[{\"icon\":\"lucide:leaf\",\"labelEn\":\"Non-Toxic\",\"labelAr\":\"غير سام\",\"color\":\"emerald\"},{\"icon\":\"lucide:baby\",\"labelEn\":\"Safe for Kids & Pets\",\"labelAr\":\"آمن للأطفال والحيوانات\",\"color\":\"pink\"},{\"icon\":\"lucide:droplets\",\"labelEn\":\"Spill Resistant\",\"labelAr\":\"مقاوم للسكبات\",\"color\":\"sky\"}]")
   heroImage       String?
+  comparisonBefore String? // before image for the compare slider
+  comparisonAfter  String? // after image for the compare slider
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 }

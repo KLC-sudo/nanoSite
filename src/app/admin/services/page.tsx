@@ -33,7 +33,7 @@ export default function AdminServicesPage() {
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    fetch("/api/admin/services")
+    fetch("/api/admin/services", { credentials: "include" })
       .then((r) => r.json())
       .then((data) => setItems(data))
       .catch(() => {});
@@ -56,6 +56,7 @@ export default function AdminServicesPage() {
     try {
       const res = await fetch("/api/admin/services", {
         method: "PUT",
+        credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(editing),
       });

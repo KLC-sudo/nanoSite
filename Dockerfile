@@ -28,6 +28,9 @@ COPY --from=builder /app/.next/static ./.next/static
 COPY --from=builder /app/public ./public
 COPY --from=builder /app/prisma ./prisma
 
+# Ensure uploads directory exists with proper permissions
+RUN mkdir -p /app/public/uploads && chown -R node:node /app/public/uploads
+
 USER node
 EXPOSE 3000
 

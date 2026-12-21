@@ -19,7 +19,7 @@ export default function AdminDashboard() {
   const [stats, setStats] = useState({ total: 0, pending: 0, completed: 0, revenue: 0 });
 
   useEffect(() => {
-    fetch("/api/admin/bookings")
+    fetch("/api/admin/bookings", { credentials: "include" })
       .then((r) => r.json())
       .then((data) => {
         const all = data.bookings || [];

@@ -1,9 +1,13 @@
 "use client";
 
-import { useRef, useCallback } from "react";
+import { useRef, useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { GitCompare, XCircle, ShieldCheck, Shield } from "lucide-react";
-import Link from "next/link";
+
+type ComparisonImages = {
+  before?: string;
+  after?: string;
+};
 
 export function ComparisonSection() {
   const t = useTranslations("comparison");
@@ -12,6 +16,21 @@ export function ComparisonSection() {
   const lineRef = useRef<HTMLDivElement>(null);
   const handleRef = useRef<HTMLDivElement>(null);
   const dragging = useRef(false);
+  const [images, setImages] = useState<ComparisonImages>({});
+
+  useEffect(() => {
+    fetch("/api/settings")
+      .then((r) => r.json())
+      .then((data) => {
+        if (data?.hero?.comparisonBefore || data?.hero?.comparisonAfter) {
+          setImages({
+            before: data.hero.comparisonBefore,
+            after: data.hero.comparisonAfter,
+          });
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const setPosition = useCallback((clientX: number) => {
     const container = containerRef.current;
@@ -47,32 +66,22 @@ export function ComparisonSection() {
             <div
               ref={containerRef}
               className="comparison-container rounded-2xl aspect-[4/3] shadow-2xl shadow-gray-300/30"
-              onMouseDown={(e) => {
-                dragging.current = true;
-                setPosition(e.clientX);
-              }}
-              onMouseMove={(e) => {
-                if (dragging.current) setPosition(e.clientX);
-              }}
+              onMouseDown={(e) => { dragging.current = true; setPosition(e.clientX); }}
+              onMouseMove={(e) => { if (dragging.current) setPosition(e.clientX); }}
               onMouseUp={() => (dragging.current = false)}
               onMouseLeave={() => (dragging.current = false)}
-              onTouchStart={(e) => {
-                dragging.current = true;
-                setPosition(e.touches[0].clientX);
-              }}
-              onTouchMove={(e) => {
-                if (dragging.current) setPosition(e.touches[0].clientX);
-              }}
+              onTouchStart={(e) => { dragging.current = true; setPosition(e.touches[0].clientX); }}
+              onTouchMove={(e) => { if (dragging.current) setPosition(e.touches[0].clientX); }}
               onTouchEnd={() => (dragging.current = false)}
             >
               <img
-                src="https://picsum.photos/seed/coffee-stain-fabric/800/600.jpg"
+                src={images.before || "https://picsum.photos/seed/coffee-stain-fabric/800/600.jpg"}
                 alt="Untreated Fabric"
                 className="before-img"
               />
               <img
                 ref={afterRef}
-                src="https://picsum.photos/seed/water-droplet-beading/800/600.jpg"
+                src={images.after || "https://picsum.photos/seed/water-droplet-beading/800/600.jpg"}
                 alt="Nano Shield Treated"
                 className="after-img"
               />
