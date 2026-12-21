@@ -22,16 +22,17 @@ export async function GET(req: NextRequest) {
 const updateSchema = z.object({
   siteSettings: z
     .object({
-      logo: z.string().optional(),
-      favicon: z.string().optional(),
+      logo: z.string().optional().nullable(),
+      favicon: z.string().optional().nullable(),
       whatsappNumber: z.string().optional(),
-      phone: z.string().optional(),
-      email: z.string().optional(),
-      facebook: z.string().optional(),
-      instagram: z.string().optional(),
-      twitter: z.string().optional(),
+      phone: z.string().optional().nullable(),
+      email: z.string().optional().nullable(),
+      facebook: z.string().optional().nullable(),
+      instagram: z.string().optional().nullable(),
+      twitter: z.string().optional().nullable(),
       serviceAreas: z.array(z.string()).optional(),
     })
+    .passthrough()
     .optional(),
   hero: z
     .object({
@@ -43,11 +44,12 @@ const updateSchema = z.object({
       subheadlineAr: z.string().optional(),
       ctaTextEn: z.string().optional(),
       ctaTextAr: z.string().optional(),
-      backgroundImage: z.string().optional(),
-      heroImage: z.string().optional(),
-      comparisonBefore: z.string().optional(),
-      comparisonAfter: z.string().optional(),
+      backgroundImage: z.string().optional().nullable(),
+      heroImage: z.string().optional().nullable(),
+      comparisonBefore: z.string().optional().nullable(),
+      comparisonAfter: z.string().optional().nullable(),
     })
+    .passthrough()
     .optional(),
   nanoCoating: z
     .object({
@@ -57,6 +59,7 @@ const updateSchema = z.object({
       descriptionAr: z.string().optional(),
       surchargePercent: z.number().optional(),
     })
+    .passthrough()
     .optional(),
 });
 
@@ -98,6 +101,7 @@ export async function PUT(req: NextRequest) {
     return NextResponse.json({ success: true });
   } catch (error) {
     if (error instanceof z.ZodError) {
+      console.error("Settings validation error:", JSON.stringify(error.errors));
       return NextResponse.json({ error: "Validation failed", details: error.errors }, { status: 400 });
     }
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
