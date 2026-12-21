@@ -8,5 +8,5 @@ export default createMiddleware({
 });
 
 export const config = {
-  matcher: ["/(en|ar)/:path*", "/((?!api|_next|admin|images|favicon.ico|robots.txt|sitemap.xml).*)"],
+  matcher: ["/(en|ar)/:path*", "/((?!api|_next|admin|uploads|images|favicon.ico|robots.txt|sitemap.xml).*)"],
 };

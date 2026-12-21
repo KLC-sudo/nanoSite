@@ -2,8 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { readFile } from "fs/promises";
 import path from "path";
 
-// Serve uploaded files via Next.js API route (since standalone server
-// doesn't serve unknown static files from /public/uploads)
+// Serve uploaded images via API route (bypasses middleware + works in standalone mode)
 export async function GET(
   _req: NextRequest,
   { params }: { params: Promise<{ path: string[] }> }
