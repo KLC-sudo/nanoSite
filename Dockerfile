@@ -25,11 +25,13 @@ COPY --from=deps /app/node_modules ./node_modules
 # Next.js standalone output
 COPY --from=builder /app/.next/standalone ./
 COPY --from=builder /app/.next/static ./.next/static
-COPY --from=builder /app/public ./public
 COPY --from=builder /app/prisma ./prisma
 
-# Ensure uploads directory exists with proper permissions
-RUN mkdir -p /app/public/uploads && chown -R node:node /app/public/uploads
+# Copy public/ but exclude uploads (they'll be empty in the build)
+COPY --from=builder /app/public ./public
+
+# Ensure uploads directory exists with proper permissions (as root)
+RUN mkdir -p /app/public/uploads && chmod 777 /app/public/uploads
 
 USER node
 EXPOSE 3000
