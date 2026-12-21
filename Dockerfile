@@ -4,7 +4,10 @@
 FROM node:22-alpine AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
-RUN npm ci
+# Install all dependencies including sharp (needs build deps for native binaries)
+RUN apk add --no-cache --virtual .build-deps python3 make g++ && \
+    npm ci && \
+    apk del .build-deps
 
 # Stage 2: Build
 FROM node:22-alpine AS builder

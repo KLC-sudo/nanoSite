@@ -37,15 +37,17 @@ export async function POST(req: NextRequest) {
     // If a resize size is requested and it's a JPEG/PNG/WEBP, resize using sharp
     if (size && size > 0 && size < 100 && (ext === "jpg" || ext === "jpeg" || ext === "png" || ext === "webp")) {
       try {
-        // Try to resize server-side — if sharp isn't available, fall through to save original
+        // eslint-disable-next-line @typescript-eslint/no-var-requires
         const sharp = require("sharp");
-        const resized = await sharp(buffer)
-          .resize({ width: Math.round(size * 8), withoutEnlargement: false })
-          .toBuffer();
-        buffer = resized;
+        const targetWidth = Math.round(size * 8);
+        if (targetWidth > 20 && targetWidth < 2000) {
+          const resized = await sharp(buffer)
+            .resize({ width: targetWidth, withoutEnlargement: false })
+            .toBuffer();
+          buffer = resized;
+        }
       } catch {
-        // sharp not available — we'll add a note in the filename instead
-        // (the frontend resize slider is client-side preview only)
+        console.error("Sharp resize failed, saving original");
       }
     }
 

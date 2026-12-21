@@ -6,11 +6,15 @@ services:
     image: nanoshield:latest
     container_name: nanoshield-app
     restart: unless-stopped
-    ports:
-      - "127.0.0.1:3400:3000"
+    network_mode: "host"
     env_file: .env
+    volumes:
+      - nanoshield_uploads:/app/public/uploads
     logging:
       driver: "json-file"
       options:
         max-size: "10m"
         max-file: "3"
+
+volumes:
+  nanoshield_uploads:

@@ -181,7 +181,7 @@ export default function AdminSettingsPage() {
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <ImageUploader label="Logo (png, jpg, gif)" value={settings.logo || ""} onUrlChange={(url) => setSettings({ ...settings, logo: url })} showResize />
-            <ImageUploader label="Favicon (32x32 recommended)" value={settings.favicon || ""} onUrlChange={(url) => setSettings({ ...settings, favicon: url })} showResize />
+            <ImageUploader label="Favicon (32x32 recommended)" value={settings.favicon || ""} onUrlChange={(url) => setSettings({ ...settings, favicon: url })} />
           </div>
         </div>
 
