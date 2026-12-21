@@ -121,10 +121,15 @@ export function Navbar() {
       <div
         ref={mobileMenuRef}
         className="fixed inset-0 z-40 bg-brand-900/95 backdrop-blur-md flex flex-col items-center justify-center gap-6 hidden"
+        onClick={(e) => {
+          // Close when tapping the backdrop (not a child link/button)
+          if (e.target === mobileMenuRef.current) toggleMobile(false);
+        }}
       >
         <button
-          className="absolute top-6 right-6 text-white p-2"
+          className="absolute top-6 right-6 text-white p-2 z-50"
           onClick={() => toggleMobile(false)}
+          aria-label="Close menu"
         >
           <X className="w-6 h-6" />
         </button>

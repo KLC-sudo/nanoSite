@@ -30,9 +30,13 @@ const NAV = [
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const [authed, setAuthed] = useState<boolean | null>(null);
+  const isLoginPage = pathname === "/admin/login";
+  const [authed, setAuthed] = useState<boolean | null>(isLoginPage ? true : null);
 
   useEffect(() => {
+    // Skip auth check on login page
+    if (isLoginPage) return;
+
     fetch("/api/admin/me")
       .then((r) => {
         if (r.status === 401) {
@@ -46,7 +50,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         setAuthed(false);
         router.push("/admin/login");
       });
-  }, [router]);
+  }, [router, isLoginPage]);
 
   const handleLogout = async () => {
     await fetch("/api/admin/logout", { method: "POST" });
@@ -54,7 +58,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   };
 
   // Don't wrap login page with sidebar
-  if (pathname === "/admin/login") {
+  if (isLoginPage) {
     return <>{children}</>;
   }
 
