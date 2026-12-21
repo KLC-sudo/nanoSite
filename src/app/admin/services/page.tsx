@@ -44,7 +44,7 @@ export default function AdminServicesPage() {
     const formData = new FormData();
     formData.append("file", file);
     try {
-      const res = await fetch("/api/admin/upload", { method: "POST", body: formData });
+      const res = await fetch("/api/admin/upload", { method: "POST", body: formData, credentials: "include" });
       const data = await res.json();
       if (data.success) setEditing({ ...editing, imageUrl: data.url });
     } catch {}

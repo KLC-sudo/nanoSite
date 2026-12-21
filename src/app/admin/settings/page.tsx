@@ -44,23 +44,33 @@ type NanoCoating = {
 function ImageUploader({ label, value, onUrlChange, showResize }: { label: string; value: string; onUrlChange: (url: string) => void; showResize?: boolean }) {
   const [uploading, setUploading] = useState(false);
   const [resizePercent, setResizePercent] = useState(100);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const handleUpload = async (file: File | null) => {
+  const handleUpload = async (file: File | null, customSize?: number) => {
     if (!file) return;
     setUploading(true);
     try {
       const formData = new FormData();
       formData.append("file", file);
-      // Send resize target if we have one
-      if (showResize && resizePercent < 100) {
-        formData.append("size", String(resizePercent));
-      }
-      const res = await fetch("/api/admin/upload", { method: "POST", body: formData });
+      const size = customSize ?? (showResize && resizePercent < 100 ? resizePercent : null);
+      if (size) formData.append("size", String(size));
+      const res = await fetch("/api/admin/upload", {
+        method: "POST",
+        body: formData,
+        credentials: "include",
+      });
       const data = await res.json();
       if (data.success) onUrlChange(data.url);
-    } catch {}
+    } catch (e) {
+      console.error("Upload failed", e);
+    }
     setUploading(false);
+  };
+
+  const onFileSelect = (file: File | null) => {
+    setSelectedFile(file);
+    handleUpload(file);
   };
 
   return (
@@ -72,7 +82,7 @@ function ImageUploader({ label, value, onUrlChange, showResize }: { label: strin
             <input type="text" className="flex-1 border border-gray-200 rounded-xl px-3 py-2 text-sm" value={value} onChange={(e) => onUrlChange(e.target.value)} placeholder="URL or /api/uploads/..." />
             <label className="px-3 py-2 bg-white border border-gray-200 text-gray-600 text-sm rounded-xl cursor-pointer hover:bg-gray-50 transition-colors whitespace-nowrap">
               {uploading ? "..." : "Upload"}
-              <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={(e) => handleUpload(e.target.files?.[0] ?? null)} />
+              <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={(e) => onFileSelect(e.target.files?.[0] ?? null)} />
             </label>
           </div>
           {showResize && value && (
@@ -80,10 +90,11 @@ function ImageUploader({ label, value, onUrlChange, showResize }: { label: strin
               <div className="flex items-center justify-between mb-2">
                 <p className="text-xs text-gray-500">Resize width: <strong>{Math.round(resizePercent * 8)}px</strong></p>
                 <button
-                  onClick={() => handleUpload(fileInputRef.current?.files?.[0] ?? null)}
+                  onClick={() => handleUpload(selectedFile, resizePercent)}
                   className="text-xs font-semibold text-brand-500 hover:text-brand-600"
+                  disabled={!selectedFile}
                 >
-                  Re-upload at this size
+                  {selectedFile ? "Re-upload at this size" : "Pick a file first"}
                 </button>
               </div>
               <input

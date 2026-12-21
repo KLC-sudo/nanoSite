@@ -1,4 +1,4 @@
-import { NextIntlClientProvider, useMessages } from "next-intl";
+import { NextIntlClientProvider } from "next-intl";
 import { getMessages, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { LOCALES, RTL_LOCALES, type Locale } from "@/lib/utils";
@@ -6,6 +6,9 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { Preloader } from "@/components/ui/Preloader";
 import { db } from "@/lib/prisma";
+
+// Dynamic rendering so favicon and metadata update immediately from DB
+export const dynamic = "force-dynamic";
 
 type Props = {
   children: React.ReactNode;
