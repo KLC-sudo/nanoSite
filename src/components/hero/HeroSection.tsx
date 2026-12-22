@@ -1,14 +1,42 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslations, useLocale } from "next-intl";
-import Link from "next/link";
 import { ShieldCheck, Calculator, MessageCircle, Leaf, Baby, Droplets, Play } from "lucide-react";
+
+type HeroData = {
+  badgeEn?: string;
+  badgeAr?: string;
+  headlineEn?: string;
+  headlineAr?: string;
+  subheadlineEn?: string;
+  subheadlineAr?: string;
+  ctaTextEn?: string;
+  ctaTextAr?: string;
+  backgroundImage?: string;
+  heroImage?: string;
+};
 
 export function HeroSection() {
   const t = useTranslations("hero");
   const locale = useLocale();
   const containerRef = useRef<HTMLDivElement>(null);
+
+  // Load hero content + settings from DB (live CMS)
+  const [heroData, setHeroData] = useState<HeroData | null>(null);
+  const [whatsappNumber, setWhatsappNumber] = useState("971501234567");
+
+  useEffect(() => {
+    fetch("/api/settings")
+      .then((r) => r.json())
+      .then((data) => {
+        if (data?.hero) setHeroData(data.hero);
+        if (data?.siteSettings?.whatsappNumber) {
+          setWhatsappNumber(data.siteSettings.whatsappNumber.replace(/[^0-9]/g, ""));
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     const els = containerRef.current?.querySelectorAll(".fade-in-up");
@@ -25,6 +53,20 @@ export function HeroSection() {
       obs.observe(el);
     });
   }, []);
+
+  // Determine which text to use: DB (live CMS) first, fallback to translation files
+  const isAr = locale === "ar";
+  const badgeText = isAr ? (heroData?.badgeAr || t("badge")) : (heroData?.badgeEn || t("badge"));
+  const headlineText = isAr ? (heroData?.headlineAr || `${t("headlineLine1")} ${t("headlineLine2")} ${t("headlineLine3")}`) : (heroData?.headlineEn || `${t("headlineLine1")} ${t("headlineLine2")} ${t("headlineLine3")}`);
+  const subheadlineText = isAr ? (heroData?.subheadlineAr || t("subheadline")) : (heroData?.subheadlineEn || t("subheadline"));
+  const ctaText = isAr ? (heroData?.ctaTextAr || t("cta")) : (heroData?.ctaTextEn || t("cta"));
+
+  // Split headline into 3 lines for the styled display
+  const headlineParts = headlineText.split(".").filter(Boolean).map((s) => s.trim());
+  // If only one line, use it as-is with the gradient on the last word group
+  const hl1 = headlineParts[0] ? headlineParts[0] + "." : t("headlineLine1");
+  const hl2 = headlineParts[1] || t("headlineLine2");
+  const hl3 = headlineParts[2] || t("headlineLine3");
 
   const featureBadges = [
     { icon: Leaf, color: "text-emerald-400", label: t("feature1Label"), delay: "0s" },
@@ -45,7 +87,7 @@ export function HeroSection() {
     <section ref={containerRef} className="relative min-h-screen flex items-center overflow-hidden bg-brand-900">
       <div className="absolute inset-0">
         <img
-          src="https://picsum.photos/seed/nanofabric-hero/1920/1080.jpg"
+          src={heroData?.backgroundImage || "https://picsum.photos/seed/nanofabric-hero/1920/1080.jpg"}
           alt=""
           className="w-full h-full object-cover opacity-15"
         />
@@ -59,25 +101,25 @@ export function HeroSection() {
           <div className="flex items-center gap-2 mb-6">
             <span className="inline-flex items-center gap-1.5 bg-brand-500/20 text-glow-400 text-xs font-semibold tracking-widest uppercase px-3 py-1.5 rounded-full border border-brand-500/30 ts-soft">
               <ShieldCheck className="w-3.5 h-3.5" />
-              {t("badge")}
+              {badgeText}
             </span>
           </div>
 
           <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold text-white leading-[0.95] tracking-tighter mb-6 ts-strong">
-            {t("headlineLine1")}
+            {hl1}
             <br />
             <span
               className="bg-gradient-to-r from-glow-400 to-brand-500 bg-clip-text text-transparent"
               style={{ textShadow: "none" }}
             >
-              {t("headlineLine2")}
+              {hl2}
             </span>
             <br />
-            {t("headlineLine3")}
+            {hl3}
           </h1>
 
           <p className="text-lg md:text-xl text-white/80 font-light leading-relaxed max-w-xl mb-8 ts-medium">
-            {t("subheadline")}
+            {subheadlineText}
           </p>
 
           {/* Badges */}
@@ -101,10 +143,10 @@ export function HeroSection() {
               className="btn-glow inline-flex items-center gap-2 bg-brand-500 text-white text-sm font-semibold tracking-wider uppercase px-7 py-3.5 rounded-xl hover:bg-brand-600 transition-colors"
             >
               <Calculator className="w-4 h-4" />
-              {t("cta")}
+              {ctaText}
             </a>
             <a
-              href={`https://wa.me/971501234567?text=${encodeURIComponent("Hi NanoShield! I'd like to book a service.")}`}
+              href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent("Hi NanoShield! I'd like to book a service.")}`}
               target="_blank"
               rel="noopener noreferrer"
               className="btn-whatsapp inline-flex items-center gap-2 bg-[#25D366] text-white text-sm font-semibold tracking-wider uppercase px-7 py-3.5 rounded-xl hover:bg-[#1da851] transition-colors"
@@ -115,13 +157,13 @@ export function HeroSection() {
           </div>
         </div>
 
-        {/* Right Column */}
+        {/* Right Column - Hero Image */}
         <div
           className="fade-in-up relative rounded-2xl overflow-hidden aspect-[4/3] lg:aspect-auto lg:h-[520px] border border-white/10"
           style={{ transitionDelay: "0.2s" }}
         >
           <img
-            src="https://picsum.photos/seed/sofa-light-upholstery/800/600.jpg"
+            src={heroData?.heroImage || "https://picsum.photos/seed/sofa-light-upholstery/800/600.jpg"}
             alt="Treated Upholstery"
             className="w-full h-full object-cover"
           />

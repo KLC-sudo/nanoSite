@@ -16,59 +16,71 @@ async function main() {
   });
   console.log(`Admin user: ${adminEmail} / ${adminPass}`);
 
-  // Site Settings
-  await prisma.siteSettings.upsert({
-    where: { id: "default" },
-    update: {},
-    create: {
-      id: "default",
-      logo: null,
-      whatsappNumber: "+971501234567",
-      phone: "+971501234567",
-      email: "hello@nanoshield.ae",
-      facebook: "https://facebook.com/nanoshield",
-      instagram: "https://instagram.com/nanoshield",
-      twitter: "https://twitter.com/nanoshield",
-      serviceAreas: ["Dubai", "Abu Dhabi", "Sharjah", "Ajman"],
-    },
-  });
+  // Site Settings — only create if not exists (never overwrite admin changes)
+  const existingSettings = await prisma.siteSettings.findUnique({ where: { id: "default" } });
+  if (!existingSettings) {
+    await prisma.siteSettings.create({
+      data: {
+        id: "default",
+        logo: null,
+        whatsappNumber: "+971501234567",
+        phone: "+971501234567",
+        email: "hello@nanoshield.ae",
+        facebook: "https://facebook.com/nanoshield",
+        instagram: "https://instagram.com/nanoshield",
+        twitter: "https://twitter.com/nanoshield",
+        serviceAreas: ["Dubai", "Abu Dhabi", "Sharjah", "Ajman"],
+      },
+    });
+    console.log("SiteSettings created.");
+  } else {
+    console.log("SiteSettings already exists, skipping.");
+  }
 
-  // Hero
-  await prisma.hero.upsert({
-    where: { id: "default" },
-    update: {},
-    create: {
-      id: "default",
-      badgeEn: "German Nano Technology",
-      badgeAr: "تكنولوجيا النانو الألمانية",
-      headlineEn: "Invisible Shield. Absolute Fabric Protection.",
-      headlineAr: "درع غير مرئي. حماية قماش مطلقة.",
-      subheadlineEn:
-        "UAE's premier Deep Cleaning & German-Standard Hydrophobic Nano-Coating for Sofas, Mattresses & Interiors.",
-      subheadlineAr:
-        "أفضل خدمة تنظيف عميق وطلاء نانو مقاوم للماء بألماني في الإمارات للأرائك والمفارش والديكور الداخلي.",
-      ctaTextEn: "Calculate Instant Price",
-      ctaTextAr: "احسب السعر فوراً",
-    },
-  });
+  // Hero — only create if not exists (never overwrite admin changes)
+  const existingHero = await prisma.hero.findUnique({ where: { id: "default" } });
+  if (!existingHero) {
+    await prisma.hero.create({
+      data: {
+        id: "default",
+        badgeEn: "German Nano Technology",
+        badgeAr: "تكنولوجيا النانو الألمانية",
+        headlineEn: "Invisible Shield. Absolute Fabric Protection.",
+        headlineAr: "درع غير مرئي. حماية قماش مطلقة.",
+        subheadlineEn:
+          "UAE's premier Deep Cleaning & German-Standard Hydrophobic Nano-Coating for Sofas, Mattresses & Interiors.",
+        subheadlineAr:
+          "أفضل خدمة تنظيف عميق وطلاء نانو مقاوم للماء بألماني في الإمارات للأرائك والمفارش والديكور الداخلي.",
+        ctaTextEn: "Calculate Instant Price",
+        ctaTextAr: "احسب السعر فوراً",
+      },
+    });
+    console.log("Hero created.");
+  } else {
+    console.log("Hero already exists, skipping.");
+  }
 
-  // Nano Coating
-  await prisma.nanoCoating.upsert({
-    where: { id: "default" },
-    update: {},
-    create: {
-      id: "default",
-      labelEn: "Include Hydrophobic Nano-Shield Coating",
-      labelAr: "إضافة طلاء النانو المقاوم للماء",
-      descriptionEn: "Adds +30% splash protection duration",
-      descriptionAr: "يضيف +30٪ مدة الحماية من السكب",
-      surchargePercent: 30,
-      badgeTextEn: "Nano Shield Included",
-      badgeTextAr: "حماية النانو مشمولة",
-    },
-  });
+  // Nano Coating — only create if not exists (never overwrite admin changes)
+  const existingNano = await prisma.nanoCoating.findUnique({ where: { id: "default" } });
+  if (!existingNano) {
+    await prisma.nanoCoating.create({
+      data: {
+        id: "default",
+        labelEn: "Include Hydrophobic Nano-Shield Coating",
+        labelAr: "إضافة طلاء النانو المقاوم للماء",
+        descriptionEn: "Adds +30% splash protection duration",
+        descriptionAr: "يضيف +30٪ مدة الحماية من السكب",
+        surchargePercent: 30,
+        badgeTextEn: "Nano Shield Included",
+        badgeTextAr: "حماية النانو مشمولة",
+      },
+    });
+    console.log("NanoCoating created.");
+  } else {
+    console.log("NanoCoating already exists, skipping.");
+  }
 
-  // Service Items
+  // Service Items — only add if they don't exist (never overwrite admin changes)
   const items = [
     {
       key: "sofa", nameEn: "Sofa", nameAr: "أريكة", icon: "lucide:sofa", basePrice: 150, unitEn: "seat", unitAr: "مقعد", sortOrder: 1,
@@ -113,43 +125,16 @@ async function main() {
   ];
 
   for (const item of items) {
-    await prisma.serviceItem.upsert({
-      where: { key: item.key },
-      update: {
-        nameEn: item.nameEn,
-        nameAr: item.nameAr,
-        icon: item.icon,
-        basePrice: item.basePrice,
-        unitEn: item.unitEn,
-        unitAr: item.unitAr,
-        descriptionEn: item.descriptionEn,
-        descriptionAr: item.descriptionAr,
-        shortDescEn: item.shortDescEn,
-        shortDescAr: item.shortDescAr,
-        imageUrl: item.imageUrl,
-        sortOrder: item.sortOrder,
-        active: true,
-      },
-      create: {
-        key: item.key,
-        nameEn: item.nameEn,
-        nameAr: item.nameAr,
-        icon: item.icon,
-        basePrice: item.basePrice,
-        unitEn: item.unitEn,
-        unitAr: item.unitAr,
-        descriptionEn: item.descriptionEn,
-        descriptionAr: item.descriptionAr,
-        shortDescEn: item.shortDescEn,
-        shortDescAr: item.shortDescAr,
-        imageUrl: item.imageUrl,
-        sortOrder: item.sortOrder,
-        active: true,
-      },
-    });
+    const existing = await prisma.serviceItem.findUnique({ where: { key: item.key } });
+    if (!existing) {
+      await prisma.serviceItem.create({ data: item });
+      console.log(`ServiceItem "${item.key}" created.`);
+    } else {
+      console.log(`ServiceItem "${item.key}" already exists, skipping.`);
+    }
   }
 
-  // Trust Badges
+  // Trust Badges — only create if not exist
   const badges = [
     {
       titleEn: "Non-Chemical",
@@ -187,7 +172,7 @@ async function main() {
     }
   }
 
-  // FAQs
+  // FAQs — only create if not exist
   const faqs = [
     {
       questionEn: "How long does the nano-coating last?",
@@ -238,7 +223,7 @@ async function main() {
     }
   }
 
-  // Testimonials
+  // Testimonials — only create if not exist
   const testimonials = [
     {
       customerName: "Fatima A.",

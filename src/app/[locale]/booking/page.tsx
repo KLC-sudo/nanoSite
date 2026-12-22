@@ -32,7 +32,7 @@ export default function BookingPage() {
   const t = useTranslations("booking");
   const locale = useLocale();
   const [cart, setCart] = useState<CartItem[]>([]);
-  const [nanoCoating, setNanoCoating] = useState(false);
+  const [nanoCoating, setNanoCoating] = useState(true);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -50,15 +50,27 @@ export default function BookingPage() {
   });
 
   const [promoDiscount, setPromoDiscount] = useState(0);
+  const [serviceAreas, setServiceAreas] = useState<string[]>(["Dubai", "Abu Dhabi", "Sharjah", "Ajman"]);
 
   useEffect(() => {
     const stored = localStorage.getItem("nanoshield_cart");
     if (stored) {
       const parsed = JSON.parse(stored);
       setCart(parsed.items || []);
-      setNanoCoating(parsed.nanoCoating || false);
+      // Respect the cart's nanoCoating state if set, otherwise default to true
+      setNanoCoating(parsed.nanoCoating !== undefined ? parsed.nanoCoating : true);
     }
     setLoading(false);
+
+    // Load service areas and settings from DB
+    fetch("/api/settings")
+      .then((r) => r.json())
+      .then((data) => {
+        if (data?.siteSettings?.serviceAreas?.length > 0) {
+          setServiceAreas(data.siteSettings.serviceAreas);
+        }
+      })
+      .catch(() => {});
   }, []);
 
   const baseTotal = cart.reduce((sum, item) => sum + item.unitPrice * item.qty, 0);
@@ -207,10 +219,9 @@ export default function BookingPage() {
                   value={form.area}
                   onChange={(e) => setForm({ ...form, area: e.target.value })}
                 >
-                  <option>Dubai</option>
-                  <option>Abu Dhabi</option>
-                  <option>Sharjah</option>
-                  <option>Ajman</option>
+                  {serviceAreas.map((area) => (
+                    <option key={area} value={area}>{area}</option>
+                  ))}
                 </select>
               </div>
               <div className="mt-4">

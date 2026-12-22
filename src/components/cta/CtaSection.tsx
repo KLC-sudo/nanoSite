@@ -1,10 +1,23 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Calculator, MessageCircle } from "lucide-react";
 
 export function CtaSection() {
   const t = useTranslations("cta");
+  const [whatsappNumber, setWhatsappNumber] = useState("971501234567");
+
+  useEffect(() => {
+    fetch("/api/settings")
+      .then((r) => r.json())
+      .then((data) => {
+        if (data?.siteSettings?.whatsappNumber) {
+          setWhatsappNumber(data.siteSettings.whatsappNumber.replace(/[^0-9]/g, ""));
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   return (
     <section className="relative py-24 bg-brand-900 overflow-hidden">
@@ -34,7 +47,7 @@ export function CtaSection() {
             {t("quote")}
           </a>
           <a
-            href={`https://wa.me/971501234567?text=${encodeURIComponent("Hi NanoShield! I'd like to book a service.")}`}
+            href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent("Hi NanoShield! I'd like to book a service.")}`}
             target="_blank"
             rel="noopener noreferrer"
             className="btn-whatsapp inline-flex items-center gap-2 bg-[#25D366] text-white text-sm font-semibold tracking-wider uppercase px-8 py-4 rounded-xl hover:bg-[#1da851] transition-colors"

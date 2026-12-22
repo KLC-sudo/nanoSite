@@ -35,8 +35,20 @@ export function CalculatorSection({ serviceItems, nanoSurcharge }: Props) {
   const locale = useLocale();
   const [step, setStep] = useState(1);
   const [selected, setSelected] = useState<Record<string, number>>({});
-  const [nanoActive, setNanoActive] = useState(false);
+  const [nanoActive, setNanoActive] = useState(true);
   const [animatedTotal, setAnimatedTotal] = useState(0);
+  const [whatsappNumber, setWhatsappNumber] = useState("971501234567");
+
+  useEffect(() => {
+    fetch("/api/settings")
+      .then((r) => r.json())
+      .then((data) => {
+        if (data?.siteSettings?.whatsappNumber) {
+          setWhatsappNumber(data.siteSettings.whatsappNumber.replace(/[^0-9]/g, ""));
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const selectedKeys = Object.keys(selected);
   const hasItems = selectedKeys.length > 0;
@@ -358,7 +370,7 @@ export function CalculatorSection({ serviceItems, nanoSurcharge }: Props) {
                 <ArrowLeft className="w-4 h-4 mr-1 inline-block" /> {t("back")}
               </button>
               <a
-                href={`https://wa.me/971501234567?text=${encodeURIComponent(whatsappMessage)}`}
+                href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(whatsappMessage)}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn-whatsapp inline-flex items-center gap-2 bg-[#25D366] text-white text-sm font-semibold tracking-wider uppercase px-6 py-3 rounded-xl hover:bg-[#1da851] transition-colors"

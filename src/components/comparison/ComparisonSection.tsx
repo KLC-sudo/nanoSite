@@ -17,6 +17,7 @@ export function ComparisonSection() {
   const handleRef = useRef<HTMLDivElement>(null);
   const dragging = useRef(false);
   const [images, setImages] = useState<ComparisonImages>({});
+  const [whatsappNumber, setWhatsappNumber] = useState("971501234567");
 
   useEffect(() => {
     fetch("/api/settings")
@@ -27,6 +28,9 @@ export function ComparisonSection() {
             before: data.hero.comparisonBefore,
             after: data.hero.comparisonAfter,
           });
+        }
+        if (data?.siteSettings?.whatsappNumber) {
+          setWhatsappNumber(data.siteSettings.whatsappNumber.replace(/[^0-9]/g, ""));
         }
       })
       .catch(() => {});
@@ -131,8 +135,10 @@ export function ComparisonSection() {
               </div>
             </div>
             <a
-              href="#calculator"
-              className="btn-glow inline-flex items-center gap-2 bg-brand-500 text-white text-sm font-semibold tracking-wider uppercase px-6 py-3 rounded-xl hover:bg-brand-600 transition-colors"
+              href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent("Hi NanoShield! I'd like to protect my furniture with Nano-Shield coating.")}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-whatsapp inline-flex items-center gap-2 bg-[#25D366] text-white text-sm font-semibold tracking-wider uppercase px-6 py-3 rounded-xl hover:bg-[#1da851] transition-colors"
             >
               <Shield className="w-4 h-4" />
               {t("cta")}
