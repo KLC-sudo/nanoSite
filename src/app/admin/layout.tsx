@@ -14,6 +14,7 @@ import {
   LogOut,
   ShieldCheck,
   BarChart3,
+  Users,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -24,6 +25,7 @@ const NAV = [
   { href: "/admin/testimonials", label: "Testimonials", icon: Star },
   { href: "/admin/faqs", label: "FAQs", icon: HelpCircle },
   { href: "/admin/promos", label: "Promo Codes", icon: Tag },
+  { href: "/admin/accounts", label: "Accounts", icon: Users },
   { href: "/admin/settings", label: "Settings", icon: Settings },
 ];
 
