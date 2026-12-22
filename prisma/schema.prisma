@@ -39,6 +39,7 @@ model Hero {
   heroImage       String?
   comparisonBefore String? // before image for the compare slider
   comparisonAfter  String? // after image for the compare slider
+  overlayOpacity  Int      @default(80) // 0-100, controls gradient overlay darkness on hero
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 }

@@ -15,6 +15,7 @@ type HeroData = {
   ctaTextAr?: string;
   backgroundImage?: string;
   heroImage?: string;
+  overlayOpacity?: number;
 };
 
 export function HeroSection() {
@@ -105,8 +106,18 @@ export function HeroSection() {
           />
         )}
       </div>
-      <div className="absolute inset-0 bg-gradient-to-r from-brand-900 via-brand-900/95 to-brand-900/70" />
-      <div className="absolute inset-0 bg-gradient-to-t from-brand-900/80 to-brand-900/30" />
+      <div
+        className="absolute inset-0"
+        style={{
+          background: `linear-gradient(90deg, rgba(0,22,41,${(heroData?.overlayOpacity ?? 80) / 100}) 0%, rgba(0,22,41,${(heroData?.overlayOpacity ?? 80) / 100 * 0.95}) 50%, rgba(0,22,41,${(heroData?.overlayOpacity ?? 80) / 100 * 0.7}) 100%)`,
+        }}
+      />
+      <div
+        className="absolute inset-0"
+        style={{
+          background: `linear-gradient(0deg, rgba(0,22,41,${(heroData?.overlayOpacity ?? 80) / 100 * 0.8}) 0%, rgba(0,22,41,${(heroData?.overlayOpacity ?? 80) / 100 * 0.3}) 100%)`,
+        }}
+      />
 
       <div className="relative z-10 max-w-7xl mx-auto px-6 pt-24 pb-16 grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
         {/* Left Column */}

@@ -29,6 +29,7 @@ type Hero = {
   heroImage: string;
   comparisonBefore: string;
   comparisonAfter: string;
+  overlayOpacity: number;
 };
 
 type NanoCoating = {
@@ -222,6 +223,30 @@ export default function AdminSettingsPage() {
             </div>
           </div>
           <div className="mt-6 pt-6 border-t border-gray-100 space-y-4">
+            {/* Overlay Opacity */}
+            <div className="flex items-center gap-6 pb-2">
+              <div className="flex-1">
+                <label className="block text-xs font-medium text-gray-500 mb-1">
+                  Overlay Darkness: <strong>{hero.overlayOpacity}%</strong>
+                </label>
+                <p className="text-xs text-gray-400 mb-2">Controls the dark gradient overlay opacity on the hero background.</p>
+                <input
+                  type="range" min={0} max={100} value={hero.overlayOpacity || 80}
+                  onChange={(e) => setHero({ ...hero, overlayOpacity: Number(e.target.value) })}
+                  className="w-full h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-brand-500"
+                />
+                <div className="flex justify-between text-xs text-gray-400 mt-1">
+                  <span>0 (transparent)</span>
+                  <span>100 (solid)</span>
+                </div>
+              </div>
+              <div
+                className="w-16 h-16 rounded-lg border border-gray-200 shrink-0"
+                style={{
+                  background: `linear-gradient(180deg, rgba(0,22,41,${(hero.overlayOpacity || 80) / 100}) 0%, rgba(0,22,41,${(hero.overlayOpacity || 80) / 100 * 0.7}) 100%)`,
+                }}
+              />
+            </div>
             <ImageUploader label="Background Image" value={hero.backgroundImage || ""} onUrlChange={(url) => setHero({ ...hero, backgroundImage: url })} acceptVideo />
             <ImageUploader label="Hero Foreground Image" value={hero.heroImage || ""} onUrlChange={(url) => setHero({ ...hero, heroImage: url })} acceptVideo />
           </div>

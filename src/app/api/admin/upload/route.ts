@@ -39,7 +39,7 @@ export async function POST(req: NextRequest) {
     buffer = Buffer.from(bytes);
 
     // If a resize size is requested and it's a resizable image, resize using sharp
-    if (!isVideo && size && size > 0 && size < 100 && (ext === "jpg" || ext === "jpeg" || ext === "png" || ext === "webp")) {
+    if (!isVideo && size && size > 0 && size <= 100 && (ext === "jpg" || ext === "jpeg" || ext === "png" || ext === "webp")) {
       try {
         // eslint-disable-next-line @typescript-eslint/no-var-requires
         const sharp = require("sharp");
