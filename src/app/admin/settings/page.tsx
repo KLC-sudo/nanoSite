@@ -41,11 +41,16 @@ type NanoCoating = {
   badgeTextAr: string;
 };
 
-function ImageUploader({ label, value, onUrlChange, showResize }: { label: string; value: string; onUrlChange: (url: string) => void; showResize?: boolean }) {
+function ImageUploader({ label, value, onUrlChange, showResize, acceptVideo }: { label: string; value: string; onUrlChange: (url: string) => void; showResize?: boolean; acceptVideo?: boolean }) {
   const [uploading, setUploading] = useState(false);
   const [resizePercent, setResizePercent] = useState(100);
   const [pendingFile, setPendingFile] = useState<File | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const isVideoUrl = (url: string) => {
+    const u = url.toLowerCase();
+    return u.endsWith(".mp4") || u.endsWith(".webm") || u.endsWith(".mov");
+  };
 
   const doUpload = async (file: File, sizePct?: number) => {
     setUploading(true);
@@ -82,7 +87,7 @@ function ImageUploader({ label, value, onUrlChange, showResize }: { label: strin
             <input type="text" className="flex-1 border border-gray-200 rounded-xl px-3 py-2 text-sm" value={value} onChange={(e) => onUrlChange(e.target.value)} placeholder="URL or /api/uploads/..." />
             <label className="px-3 py-2 bg-white border border-gray-200 text-gray-600 text-sm rounded-xl cursor-pointer hover:bg-gray-50 transition-colors whitespace-nowrap">
               {uploading ? "Uploading..." : "Upload"}
-              <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={(e) => pickFile(e.target.files?.[0] ?? null)} />
+              <input ref={fileInputRef} type="file" accept={acceptVideo ? "image/*,video/*" : "image/*"} className="hidden" onChange={(e) => pickFile(e.target.files?.[0] ?? null)} />
             </label>
           </div>
           {showResize && (
@@ -101,14 +106,26 @@ function ImageUploader({ label, value, onUrlChange, showResize }: { label: strin
                 className="w-full h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-brand-500"
               />
               <div className="mt-3 overflow-hidden rounded-lg border border-gray-200 mx-auto" style={{ maxWidth: "200px" }}>
-                {value ? <img src={value} alt="preview" className="w-full h-auto" style={{ objectFit: "cover" }} /> : <div className="h-24 bg-gray-100 flex items-center justify-center text-gray-400 text-xs">Preview</div>}
+                {value ? (
+                  isVideoUrl(value) ? (
+                    <video src={value} className="w-full h-auto" autoPlay muted loop playsInline style={{ maxHeight: "160px" }} />
+                  ) : (
+                    <img src={value} alt="preview" className="w-full h-auto" style={{ objectFit: "cover" }} />
+                  )
+                ) : (
+                  <div className="h-24 bg-gray-100 flex items-center justify-center text-gray-400 text-xs">Preview</div>
+                )}
               </div>
             </div>
           )}
         </div>
         {value && (
           <div className="w-20 h-20 shrink-0 rounded-lg overflow-hidden border border-gray-200 bg-white">
-            <img src={value} alt="thumb" className="w-full h-full object-cover" />
+            {isVideoUrl(value) ? (
+              <video src={value} className="w-full h-full object-cover" autoPlay muted loop playsInline />
+            ) : (
+              <img src={value} alt="thumb" className="w-full h-full object-cover" />
+            )}
           </div>
         )}
       </div>
@@ -205,8 +222,8 @@ export default function AdminSettingsPage() {
             </div>
           </div>
           <div className="mt-6 pt-6 border-t border-gray-100 space-y-4">
-            <ImageUploader label="Background Image" value={hero.backgroundImage || ""} onUrlChange={(url) => setHero({ ...hero, backgroundImage: url })} />
-            <ImageUploader label="Hero Foreground Image" value={hero.heroImage || ""} onUrlChange={(url) => setHero({ ...hero, heroImage: url })} />
+            <ImageUploader label="Background Image" value={hero.backgroundImage || ""} onUrlChange={(url) => setHero({ ...hero, backgroundImage: url })} acceptVideo />
+            <ImageUploader label="Hero Foreground Image" value={hero.heroImage || ""} onUrlChange={(url) => setHero({ ...hero, heroImage: url })} acceptVideo />
           </div>
         </div>
 

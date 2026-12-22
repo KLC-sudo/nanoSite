@@ -26,6 +26,11 @@ export function HeroSection() {
   const [heroData, setHeroData] = useState<HeroData | null>(null);
   const [whatsappNumber, setWhatsappNumber] = useState("971501234567");
 
+  const isVideoUrl = (url: string) => {
+    const u = url.toLowerCase();
+    return u.endsWith(".mp4") || u.endsWith(".webm") || u.endsWith(".mov");
+  };
+
   useEffect(() => {
     fetch("/api/settings")
       .then((r) => r.json())
@@ -86,11 +91,19 @@ export function HeroSection() {
   return (
     <section ref={containerRef} className="relative min-h-screen flex items-center overflow-hidden bg-brand-900">
       <div className="absolute inset-0">
-        <img
-          src={heroData?.backgroundImage || "https://picsum.photos/seed/nanofabric-hero/1920/1080.jpg"}
-          alt=""
-          className="w-full h-full object-cover opacity-15"
-        />
+        {heroData?.backgroundImage && isVideoUrl(heroData.backgroundImage) ? (
+          <video
+            src={heroData.backgroundImage}
+            className="w-full h-full object-cover opacity-15"
+            autoPlay muted loop playsInline
+          />
+        ) : (
+          <img
+            src={heroData?.backgroundImage || "https://picsum.photos/seed/nanofabric-hero/1920/1080.jpg"}
+            alt=""
+            className="w-full h-full object-cover opacity-15"
+          />
+        )}
       </div>
       <div className="absolute inset-0 bg-gradient-to-r from-brand-900 via-brand-900/95 to-brand-900/70" />
       <div className="absolute inset-0 bg-gradient-to-t from-brand-900/80 to-brand-900/30" />
@@ -162,11 +175,19 @@ export function HeroSection() {
           className="fade-in-up relative rounded-2xl overflow-hidden aspect-[4/3] lg:aspect-auto lg:h-[520px] border border-white/10"
           style={{ transitionDelay: "0.2s" }}
         >
-          <img
-            src={heroData?.heroImage || "https://picsum.photos/seed/sofa-light-upholstery/800/600.jpg"}
-            alt="Treated Upholstery"
-            className="w-full h-full object-cover"
-          />
+          {heroData?.heroImage && isVideoUrl(heroData.heroImage) ? (
+            <video
+              src={heroData.heroImage}
+              className="w-full h-full object-cover"
+              autoPlay muted loop playsInline
+            />
+          ) : (
+            <img
+              src={heroData?.heroImage || "https://picsum.photos/seed/sofa-light-upholstery/800/600.jpg"}
+              alt="Treated Upholstery"
+              className="w-full h-full object-cover"
+            />
+          )}
           <div className="absolute inset-0 bg-brand-900/20" />
           <div className="shimmer absolute inset-0" />
           {droplets.map((d, i) => (
